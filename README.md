@@ -1,4 +1,4 @@
-# Vidya — marketing site
+# Vidya — knowledge aquisition website
 
 Landing site for Vidya, a knowledge acquisition platform: hand it a lecture, a
 chapter or a bare subject name, and it teaches the thing from the ground up.
