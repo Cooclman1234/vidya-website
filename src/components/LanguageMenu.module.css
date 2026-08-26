@@ -1,0 +1,123 @@
+/* --------------------------------------------------------------------------
+   The one rounded thing on the site.
+
+   globals.css states the rule plainly — "Nothing is rounded. Nothing has a
+   shadow." — and this breaks the first half of it on purpose, because the
+   pill was asked for. It does keep the second half: the menu is separated from
+   the page by a rule, not by a shadow, which is how every other surface here
+   is separated. Treated as a deliberate exception rather than a precedent —
+   if a second rounded thing shows up, the rule in globals.css is the one that
+   should change, not this file that should be copied.
+   -------------------------------------------------------------------------- */
+
+.root {
+  position: relative;
+  flex: none;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  /* Beats the `button { border-radius: 0 }` reset in globals.css. */
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  padding: 7px 11px;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 120ms linear, color 120ms linear,
+    border-color 120ms linear;
+}
+
+.button:hover {
+  border-color: var(--ink);
+}
+
+/* Open reads as pressed: the pill inverts, so it is obvious which control the
+   list belongs to even when the list overlaps the content below. */
+.button[aria-expanded="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.current {
+  /* The locale code is already upper-case; this keeps the tracking even. */
+  letter-spacing: 0.1em;
+}
+
+.globe {
+  flex: none;
+  opacity: 0.75;
+}
+
+.chevron {
+  flex: none;
+  opacity: 0.75;
+  transition: transform 200ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.button[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  min-width: 172px;
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+/* In the drawer the pill sits at the left edge, so the list hangs from there. */
+.menuStart {
+  right: auto;
+  left: 0;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.item:hover {
+  background: var(--paper-2);
+  text-decoration: none;
+}
+
+.itemActive {
+  font-weight: 800;
+}
+
+.check {
+  flex: none;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}

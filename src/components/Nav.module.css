@@ -1,0 +1,118 @@
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding-block: 16px;
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-left: auto;
+}
+
+.link {
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-block: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.link:hover {
+  text-decoration: none;
+  border-bottom-color: var(--rule);
+}
+
+.linkActive {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.linkActive:hover {
+  border-bottom-color: var(--accent);
+}
+
+.toggle {
+  display: none;
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: 9px 12px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.drawer {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .links {
+    display: none;
+  }
+
+  .toggle {
+    display: block;
+  }
+
+  .drawer {
+    display: block;
+    border-top: var(--rule-w) solid var(--rule);
+  }
+
+  /* The column inside the drawer. Without this the links stay inline — they
+     are anchors, and `display: grid` on .drawer only stacks .drawer's one
+     child, not the links nested inside it. That is what ran them together
+     into a single wrapped line of text. */
+  .drawer > :global(.wrap) {
+    display: grid;
+    padding-block: var(--s2) 0;
+  }
+
+  .drawerLink {
+    display: block;
+    width: 100%;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--rule-light);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .drawerLink:last-of-type {
+    border-bottom: 0;
+  }
+
+  .drawerLinkActive {
+    color: var(--accent);
+  }
+
+  /* Its own row above the links, with a rule under it so it does not read as
+     a heading for the navigation below. */
+  .drawerLanguages {
+    padding: var(--s2) 0 var(--s3);
+    border-bottom: 1px solid var(--rule-light);
+  }
+
+  /* Full-bleed ultramarine, so the one action in the drawer is unmistakably
+     the same button as the one in the bar it replaced. */
+  .drawerCta {
+    display: block;
+    margin: var(--s3) 0 var(--s4);
+  }
+}

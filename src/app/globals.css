@@ -1,0 +1,385 @@
+/* ============================================================================
+   Vidya — design system
+   Derived from: Vidya Logo.dc.html, Vidya Landing.dc.html,
+                 Vidya Colour Directions.dc.html (direction A + C combined)
+   Rules of the system:
+     · One accent — ultramarine. The four-step depth ramp is used ONLY inside
+       lesson/diagram material, never as decoration.
+     · Nothing is rounded. Nothing has a shadow.
+     · Structure is drawn with rules and 2px gaps, not with cards.
+     · Every divider gets the SAME air above and below it.
+   ========================================================================== */
+
+:root {
+  /* --- ground & ink ------------------------------------------------------ */
+  --paper: #f3f2f2;
+  --paper-2: #e9e8e7;
+  --ink: #201e1d;
+  --ink-80: rgba(32, 30, 29, 0.8);
+  --ink-78: rgba(32, 30, 29, 0.78);
+  --ink-70: rgba(32, 30, 29, 0.7);
+  --ink-45: rgba(32, 30, 29, 0.45);
+  --ink-25: rgba(32, 30, 29, 0.25);
+  --ink-strong: #302e2d;
+
+  /* --- accent: ultramarine ---------------------------------------------- */
+  --accent: #1f3ce0;
+  --accent-100: #eef1fe;
+  --accent-200: #c9d2fb;
+  --accent-300: #a3b2f7;
+  --accent-400: #7b8ff3;
+  --accent-500: #5b73ef;
+  --accent-600: #1a30b4;
+  --accent-700: #152488;
+  --accent-800: #141c4d;
+  --accent-900: #0d1230;
+
+  /* --- depth ramp (lesson material only) --------------------------------- */
+  --depth-0: #141c4d; /* the concept you came for */
+  --depth-1: #1f3ce0; /* what it is built from    */
+  --depth-2: #5b73ef; /* what the slides assumed  */
+  --depth-3: #a3b2f7; /* one below that           */
+  --depth-ground: #c9d2fb; /* ground              */
+
+  /* --- rules ------------------------------------------------------------- */
+  --rule: rgba(32, 30, 29, 0.4);
+  --rule-light: rgba(32, 30, 29, 0.25);
+  --rule-w: 2px;
+  --rule-w-hair: 1px;
+
+  /* --- type -------------------------------------------------------------- */
+  --font-sans: var(--font-hanken), system-ui, -apple-system, sans-serif;
+
+  /* --- vertical rhythm ---------------------------------------------------
+     One scale. Section padding is ALWAYS --space-section, top and bottom,
+     which is what keeps every divider evenly spaced down the page.          */
+  --s1: 6px;
+  --s2: 12px;
+  --s3: 20px;
+  --s4: 28px;
+  --s5: 42px;
+  --s6: 56px;
+  --s7: 70px;
+  --s8: 84px;
+  --space-section: 84px;
+  --space-row: 42px;
+
+  /* --- measure ----------------------------------------------------------- */
+  --page-max: 1200px;
+  --gutter: clamp(20px, 5vw, 72px);
+}
+
+@media (max-width: 720px) {
+  :root {
+    --space-section: 56px;
+    --space-row: 28px;
+  }
+}
+
+/* --- reset ---------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure,
+blockquote {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border-radius: 0;
+}
+
+input {
+  border-radius: 0;
+}
+
+a {
+  color: var(--ink);
+  text-decoration: none;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* --- layout primitives ---------------------------------------------------- */
+
+/* The single content column. Rules use the same one so their ends align. */
+.wrap {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+  width: 100%;
+}
+
+/* Every section: identical air, top and bottom. */
+.section {
+  padding-block: var(--space-section);
+}
+
+/* The first section on a page opens tight under the nav. There is no divider
+   above it to be uneven with, and a full section's worth of air there breaks
+   the hero into two pieces — the bar, a gap, and then the page. */
+.section--lead {
+  padding-block: var(--s4) var(--space-section);
+}
+
+/* --- the divider ----------------------------------------------------------
+   A rule is a sibling BETWEEN sections and carries no margin of its own.
+   All of its spacing comes from the equal section padding on either side.
+
+   It does NOT run the full width of the screen. It shares the content column,
+   so every rule on the page starts and ends exactly where the type does —
+   which is about 73% of a 1440px viewport.                                  */
+.rule-bed {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+  width: 100%;
+}
+
+.rule {
+  height: var(--rule-w);
+  border: 0;
+  margin: 0;
+  background: var(--rule);
+}
+
+.rule--hair {
+  height: var(--rule-w-hair);
+  background: var(--rule-light);
+}
+
+.rule--accent {
+  height: 6px;
+  background: var(--accent);
+}
+
+/* --- type utilities ------------------------------------------------------- */
+.eyebrow {
+  display: block;
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-strong);
+}
+
+.display {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  /* optical alignment: pull the stem flush to the column edge */
+  margin-left: -0.058em;
+}
+
+.h1 {
+  font-size: clamp(40px, 6.2vw, 84px);
+}
+
+.h2 {
+  font-size: clamp(30px, 4.2vw, 52px);
+}
+
+.h3 {
+  font-weight: 800;
+  font-size: clamp(24px, 2.6vw, 32px);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+
+.h4 {
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  font-size: 17px;
+  line-height: 28px;
+  max-width: 58ch;
+}
+
+.body {
+  font-size: 15.5px;
+  line-height: 28px;
+  max-width: 62ch;
+}
+
+.body--muted {
+  color: var(--ink-78);
+}
+
+.small {
+  font-size: 14px;
+  line-height: 24px;
+  color: var(--ink-78);
+}
+
+.accent {
+  color: var(--accent);
+}
+
+/* --- buttons -------------------------------------------------------------- */
+.btn {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+  padding: 13px 18px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 120ms linear, color 120ms linear,
+    border-color 120ms linear;
+}
+
+.btn:hover {
+  text-decoration: none;
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+}
+
+.btn--primary:hover {
+  background: var(--accent-700);
+  border-color: var(--accent-700);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--rule);
+}
+
+.btn--ghost:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+.btn--invert {
+  background: var(--paper);
+  color: var(--accent-800);
+  border-color: var(--paper);
+}
+
+.btn--invert:hover {
+  background: var(--accent-200);
+  border-color: var(--accent-200);
+}
+
+.btn-row {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+}
+
+/* --- hairline grid: 2px gaps over the rule colour ------------------------- */
+.grid-rule {
+  display: grid;
+  gap: var(--rule-w);
+  background: var(--rule);
+  border: var(--rule-w) solid var(--rule);
+}
+
+.grid-rule > * {
+  background: var(--paper);
+}
+
+/* --- misc ----------------------------------------------------------------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.band {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.band a {
+  color: var(--paper);
+}
+
+.band-ink {
+  background: var(--ink);
+  color: var(--paper);
+}

@@ -1,0 +1,388 @@
+/* --- page header (every inner page opens the same way) -------------------- */
+.pageHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 460px);
+  gap: var(--s5) clamp(24px, 5vw, 72px);
+  align-items: end;
+}
+
+@media (max-width: 900px) {
+  .pageHead {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+/* --- stat row ------------------------------------------------------------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: var(--s5) var(--s4);
+}
+
+.statFigure {
+  font-weight: 900;
+  font-size: clamp(34px, 3.4vw, 48px);
+  line-height: 56px;
+  margin-left: -0.045em;
+}
+
+.statLabel {
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-70);
+  margin-top: var(--s3);
+  max-width: 22ch;
+}
+
+@media (max-width: 720px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    justify-content: start;
+  }
+}
+
+/* --- two-column compare ---------------------------------------------------
+   The two sides are not two neutral lists. The left one is drawn the way the
+   thing it describes feels — grey, repeating, going nowhere — and the right one
+   descends through the depth ramp. The picture makes the argument before the
+   words do.                                                                  */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5) clamp(24px, 4vw, 56px);
+}
+
+.side {
+  padding-left: clamp(18px, 2vw, 28px);
+  border-left: 3px solid var(--rule);
+}
+
+.sideVidya {
+  border-left-color: var(--accent);
+}
+
+.chip {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  margin-bottom: var(--s3);
+
+  border: 1px solid var(--rule);
+  color: var(--ink-70);
+}
+
+.chipVidya {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+
+
+@media (max-width: 900px) {
+  .compare {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s6);
+  }
+}
+
+/* --- point lists ---------------------------------------------------------- */
+.points {
+  display: grid;
+  gap: var(--s3);
+  font-size: 15.5px;
+  line-height: 26px;
+}
+
+.point {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 10px;
+}
+
+.bullet {
+  width: 10px;
+  height: 10px;
+  margin-top: 8px;
+  flex: none;
+}
+
+.bulletMuted {
+  width: 12px;
+  height: 2px;
+  margin-top: 12px;
+  background: var(--ink-45);
+  flex: none;
+}
+
+/* --- numbered rows -------------------------------------------------------- */
+.rows {
+  border-top: var(--rule-w) solid var(--rule);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(64px, 120px) minmax(0, 380px) minmax(0, 1fr);
+  gap: var(--s4) clamp(24px, 4vw, 72px);
+  align-items: baseline;
+  padding-block: var(--space-row);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+.rowN {
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 28px;
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2);
+  }
+}
+
+/* --- FAQ ------------------------------------------------------------------ */
+/* No rule of its own on top: the list opens directly under the section rule
+   above it, and a second line there would only draw an empty band. */
+.faq {
+  display: grid;
+}
+
+.faqItem {
+  border-bottom: var(--rule-w-hair) solid var(--rule-light);
+}
+
+.faqButton {
+  display: flex;
+  /* Was baseline. The sign is now a drawn glyph with no text in it, so it has
+     no baseline of its own to align on; flex-start plus a sign the height of
+     one line puts it level with the first line of the question. */
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: var(--s3) 0;
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--ink);
+}
+
+.faqButton:hover {
+  color: var(--accent);
+}
+
+/* --- the disclosure sign --------------------------------------------------
+   A plus drawn as two bars rather than set as a character, so it can travel to
+   a minus instead of being swapped for one. Square ends, no rotation past 90
+   degrees — the same discipline as the rest of the system. */
+.faqSign {
+  position: relative;
+  flex: none;
+  width: 14px;
+  /* One line of the question, so flex-start lands it on the first line. */
+  height: 26px;
+  opacity: 0.6;
+  transition: opacity 200ms linear;
+}
+
+.faqButton:hover .faqSign {
+  opacity: 1;
+}
+
+.faqSign::before,
+.faqSign::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: currentColor;
+  transition: transform 300ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.faqSign::before {
+  width: 14px;
+  height: 2px;
+}
+
+.faqSign::after {
+  width: 2px;
+  height: 14px;
+}
+
+/* Open: the upright bar turns down into the horizontal one and disappears
+   into it, leaving a minus. */
+.faqSign[data-open="true"]::after {
+  transform: rotate(90deg) scaleX(0);
+}
+
+/* --- the answer -----------------------------------------------------------
+   Animating to a height nobody has measured: a grid whose single row goes from
+   0fr to 1fr interpolates against the row's own content height, which is the
+   only way to do this in CSS without JavaScript measuring the panel. The inner
+   div does the clipping — overflow on the grid itself would not clip a row
+   that is still resolving.
+
+   OPEN IS THE DEFAULT AND CLOSED IS THE EXCEPTION, which is the opposite of
+   how this reads at first. It matters: written the other way round the answer
+   is hidden until an ANCESTOR selector reveals it, so anything that breaks the
+   pairing between this file and Faq.tsx — a stale chunk, a refactor that drops
+   the wrapper — leaves a column of questions with no text under any of them.
+   Defaulting to visible means the worst a mismatch can do is show every answer
+   at once. Never make prose invisible and rely on a second rule to bring it
+   back. */
+.faqPanel {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 320ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.faqPanel[data-open="false"] {
+  grid-template-rows: 0fr;
+}
+
+.faqPanelInner {
+  overflow: hidden;
+}
+
+/* The transition on each rule is the one used to arrive at THAT state, so the
+   opening curve lives on the base rule and the closing curve on the collapsed
+   one: the text fades in a moment behind the opening edge, and drops fast on
+   close so it is gone before the panel has shut over it. */
+.faqAnswer {
+  font-size: 15.5px;
+  line-height: 28px;
+  margin: 0 0 var(--s4);
+  max-width: 62ch;
+  color: rgba(32, 30, 29, 0.82);
+  opacity: 1;
+  transition: opacity 260ms linear 110ms;
+}
+
+.faqPanel[data-open="false"] .faqAnswer {
+  opacity: 0;
+  transition: opacity 140ms linear;
+}
+
+/* No prefers-reduced-motion block here on purpose: globals.css already clamps
+   transition-duration to 0.001ms with !important for every element on the
+   page, which this could not override anyway. If you have Reduce Motion on,
+   nothing on the site animates — including this. */
+
+/* --- waitlist form -------------------------------------------------------- */
+.form {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.formCentered {
+  justify-content: center;
+}
+
+.input {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid rgba(243, 242, 242, 0.6);
+  padding: 12px 14px;
+  min-width: 300px;
+}
+
+.input::placeholder {
+  color: rgba(243, 242, 242, 0.55);
+}
+
+.input:focus {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .input {
+    min-width: 0;
+    width: 100%;
+  }
+}
+
+/* --- diagram + notes split ------------------------------------------------ */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  gap: var(--s6) clamp(24px, 5vw, 72px);
+  align-items: start;
+}
+
+.splitWide {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+@media (max-width: 900px) {
+  .split,
+  .splitWide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- audience cards --------------------------------------------------------
+   The hairline grid the rest of the system uses: cells on the paper, separated
+   by 2px of the rule colour showing through the gaps. Each cell is headed by a
+   band from the depth ramp, so the three read as three levels of the same idea
+   rather than three unrelated columns.                                       */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rule-w);
+  background: var(--rule);
+  border: var(--rule-w) solid var(--rule);
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--paper);
+}
+
+.cardHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: 12px 20px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--paper);
+}
+
+.cardBody {
+  padding: var(--s4) 20px var(--s5);
+}
+
+.cardTitle {
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 900px) {
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

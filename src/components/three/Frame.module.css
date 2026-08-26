@@ -1,0 +1,132 @@
+.frame {
+  border: var(--rule-w) solid var(--rule);
+  background: var(--paper);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border-bottom: var(--rule-w) solid var(--rule);
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-70);
+}
+
+.barTitle {
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.barHint {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* On a narrow screen the hint would wrap the title bar onto two lines. */
+@media (max-width: 640px) {
+  .barHint {
+    display: none;
+  }
+
+  .step {
+    font-size: 11px;
+    padding: 10px 8px;
+  }
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.footBar {
+  display: flex;
+  gap: var(--rule-w);
+  background: var(--rule);
+  border-top: var(--rule-w) solid var(--rule);
+}
+
+.step {
+  flex: 1;
+  background: var(--paper);
+  border: 0;
+  padding: 12px 10px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--ink-70);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 120ms linear, color 120ms linear;
+}
+
+.step:hover {
+  background: var(--accent-100);
+  color: var(--ink);
+}
+
+.stepActive,
+.stepActive:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* Labels rendered into the 3D scene, in the brand face. */
+.label {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: 4px 8px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.labelAccent {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+}
+
+.labelGhost {
+  font-weight: 600;
+  color: var(--ink-70);
+  background: transparent;
+  border-color: transparent;
+  padding: 2px 0;
+}
+
+/* Static, no-WebGL / no-JS fallback: the flat diagram from the brand sheet. */
+.fallback {
+  display: grid;
+  gap: var(--rule-w);
+  padding: clamp(20px, 4vw, 40px);
+}
+
+.fallbackRow {
+  display: grid;
+  gap: var(--rule-w);
+}
+
+.fallbackCell {
+  padding: 14px 18px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
