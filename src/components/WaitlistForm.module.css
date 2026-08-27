@@ -1,0 +1,161 @@
+/* --------------------------------------------------------------------------
+   The waitlist form and its receipt.
+
+   Moved out of UI.module.css, where the form rules already lived but were the
+   only thing in that file used by exactly one component.
+
+   The shape: two rows, both the same width. The names split the top row in
+   half; the address and the button share the bottom one, the address taking
+   whatever the button does not. So the two new fields line up exactly with the
+   pair beneath them rather than being sized independently of them.
+   -------------------------------------------------------------------------- */
+.form {
+  display: grid;
+  gap: var(--s2);
+  width: 100%;
+  /* The old flex row was sized by the input's own 300px minimum. A grid has no
+     such anchor, so the column states its width here — near enough to what the
+     field pair measured before that the arrows either side still point at it. */
+  max-width: 520px;
+}
+
+.formCentered {
+  margin-inline: auto;
+}
+
+.names {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s2);
+}
+
+/* The address and the button. The address is the flexible one: a button whose
+   width follows its label is a button whose label is never cropped, and the
+   label changes with the language. */
+.line {
+  display: flex;
+  gap: var(--s2);
+}
+
+.line .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.input {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid rgba(243, 242, 242, 0.6);
+  padding: 12px 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.input::placeholder {
+  color: rgba(243, 242, 242, 0.55);
+}
+
+.input:focus {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+.input:disabled {
+  opacity: 0.6;
+}
+
+/* Under about a phone's width the button stops sharing a line with the address
+   and takes the full column, which is the only comfortable place for a target
+   you have to hit with a thumb. The names stay side by side: they are short
+   enough to stay legible at half of even a 320px screen, and stacking them
+   would make the block four rows deep. */
+@media (max-width: 480px) {
+  .line {
+    flex-direction: column;
+  }
+}
+
+/* The failure message. Sits in the band, so it is set in paper like everything
+   else there rather than in a red that exists nowhere else in the system. */
+.error {
+  font-size: 13.5px;
+  line-height: 22px;
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid var(--paper);
+  color: var(--paper);
+  text-align: left;
+}
+
+/* --------------------------------------------------------------------------
+   The receipt.
+
+   A native <dialog>, opened with showModal(). That buys the focus trap, the
+   return of focus to the button on close, Escape, inertness of the page behind
+   it and the top layer — all the things a hand-rolled modal gets wrong — for
+   the price of a reset, which is what most of the rules below are.
+   -------------------------------------------------------------------------- */
+.dialog {
+  /* The element is centred by the top layer, not by the page, so no transform
+     trick and nothing to go wrong when the content is taller than the screen. */
+  margin: auto;
+  padding: 0;
+  border: var(--rule-w) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  /* Never wider than the screen less a gutter either side, and never taller
+     than the screen less the same: on a small phone in landscape the body is
+     what scrolls, inside the frame, rather than the dialog running off it. */
+  width: min(460px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+}
+
+.dialog::backdrop {
+  background: rgba(32, 30, 29, 0.55);
+}
+
+.dialogInner {
+  padding: clamp(24px, 5vw, 36px);
+  /* Stated rather than inherited. The dialog is a DOM descendant of the CTA
+     band, which centres its text, so without this the receipt would be centred
+     in the band and left-aligned anywhere else the form is used. Centred is
+     the deliberate choice: three short lines and one button. */
+  text-align: center;
+}
+
+.dialogEyebrow {
+  display: block;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: var(--s3);
+}
+
+.dialogTitle {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  /* Small enough to hold two lines on a 320px screen, large enough to still be
+     the loudest thing in the box on a desktop. */
+  font-size: clamp(23px, 4.6vw, 30px);
+  margin: 0 0 var(--s3);
+}
+
+.dialogBody {
+  font-size: 15px;
+  line-height: 26px;
+  color: var(--ink-78);
+  margin: 0 0 var(--s5);
+}
+
+.dialogClose {
+  width: 100%;
+}

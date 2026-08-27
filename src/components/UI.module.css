@@ -279,44 +279,6 @@
    page, which this could not override anyway. If you have Reduce Motion on,
    nothing on the site animates — including this. */
 
-/* --- waitlist form -------------------------------------------------------- */
-.form {
-  display: flex;
-  gap: var(--s2);
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.formCentered {
-  justify-content: center;
-}
-
-.input {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  background: transparent;
-  color: var(--paper);
-  border: 1px solid rgba(243, 242, 242, 0.6);
-  padding: 12px 14px;
-  min-width: 300px;
-}
-
-.input::placeholder {
-  color: rgba(243, 242, 242, 0.55);
-}
-
-.input:focus {
-  outline: 2px solid var(--paper);
-  outline-offset: 2px;
-}
-
-@media (max-width: 480px) {
-  .input {
-    min-width: 0;
-    width: 100%;
-  }
-}
-
 /* --- diagram + notes split ------------------------------------------------ */
 .split {
   display: grid;

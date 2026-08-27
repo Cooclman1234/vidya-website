@@ -260,6 +260,17 @@ const nl: Content = {
       "Je staat op de lijst. Neem het college mee dat je al had opgegeven — dat is de eerlijke test.",
     emailLabel: "E-mailadres",
     placeholder: "jij@universiteit.nl",
+    firstNameLabel: "Voornaam",
+    firstNamePlaceholder: "Voornaam",
+    lastNameLabel: "Achternaam",
+    lastNamePlaceholder: "Achternaam",
+    error: "Dat is niet gelukt. Probeer het zo nog eens.",
+    thanks: {
+      title: "Bedankt voor je aanmelding.",
+      body:
+        "Een bevestiging is onderweg naar je inbox. Neem het college mee dat je al had opgegeven — dat is de eerlijke test.",
+      close: "Sluiten",
+    },
   },
 
   origin: {

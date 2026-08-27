@@ -318,6 +318,17 @@ const de: Content = {
       "Du stehst auf der Liste. Bring die Vorlesung mit, die du schon aufgegeben hast — das ist der ehrliche Test.",
     emailLabel: "E-Mail-Adresse",
     placeholder: "du@uni.de",
+    firstNameLabel: "Vorname",
+    firstNamePlaceholder: "Vorname",
+    lastNameLabel: "Nachname",
+    lastNamePlaceholder: "Nachname",
+    error: "Das hat nicht geklappt. Versuch es gleich noch einmal.",
+    thanks: {
+      title: "Danke, dass du auf der Warteliste stehst.",
+      body:
+        "Eine Bestätigung ist auf dem Weg in dein Postfach. Bring die Vorlesung mit, die du schon aufgegeben hast — das ist der ehrliche Test.",
+      close: "Schließen",
+    },
   },
 
   origin: {

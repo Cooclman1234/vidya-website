@@ -335,10 +335,23 @@ const waitlist = {
   note: "Bring one lecture you have already given up on. That is the fair test.",
   noteJoined:
     "You are on the list. Bring the lecture you have already given up on — that is the fair test.",
-  /* The field has no visible label — the placeholder is the only thing on
-     screen — so this is what a screen reader announces. */
+  /* The fields have no visible labels — the placeholder is the only thing on
+     screen — so these are what a screen reader announces. */
   emailLabel: "Email address",
   placeholder: "you@university.edu",
+  firstNameLabel: "First name",
+  firstNamePlaceholder: "First name",
+  lastNameLabel: "Surname",
+  lastNamePlaceholder: "Surname",
+  /* Shown in the form itself when the sign-up does not reach Brevo. Says what
+     to do rather than what broke: the reader cannot act on the reason. */
+  error: "That did not go through. Try again in a moment.",
+  thanks: {
+    title: "Thank you for joining the waitlist.",
+    body:
+      "A confirmation is on its way to your inbox. Bring the lecture you have already given up on — that is the fair test.",
+    close: "Close",
+  },
 };
 
 /* -------------------------------------------------------------------------- */
