@@ -4,17 +4,21 @@ import { useEffect, useRef, useState } from "react";
 import { capture } from "@/lib/analytics";
 import { joinWaitlist } from "@/lib/waitlist";
 import type { Content } from "@/lib/content/en";
+import type { Locale } from "@/lib/locale";
 import s from "./WaitlistForm.module.css";
 
 export function WaitlistForm({
   waitlist,
   ctaLabel,
   joinedLabel,
+  lang,
   centered = false,
 }: {
   waitlist: Content["waitlist"];
   ctaLabel: string;
   joinedLabel: string;
+  /** Sent with the sign-up, so the confirmation email is written in it. */
+  lang: Locale;
   centered?: boolean;
 }) {
   const [firstName, setFirstName] = useState("");
@@ -40,7 +44,12 @@ export function WaitlistForm({
           setFailed(false);
           setSending(true);
 
-          const result = await joinWaitlist({ firstName, lastName, email });
+          const result = await joinWaitlist({
+            firstName,
+            lastName,
+            email,
+            locale: lang,
+          });
 
           setSending(false);
 
@@ -51,6 +60,13 @@ export function WaitlistForm({
           }
 
           setJoined(true);
+          /* Emptied on success. The button now reads "you are on the list",
+             and a form still holding the details of the person who just used
+             it invites them to press it again — which is how one person ends
+             up on the list twice. */
+          setFirstName("");
+          setLastName("");
+          setEmail("");
           capture("waitlist_form_submitted", { placement });
           dialog.current?.showModal();
         }}

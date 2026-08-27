@@ -329,6 +329,16 @@ const de: Content = {
         "Eine Bestätigung ist auf dem Weg in dein Postfach. Bring die Vorlesung mit, die du schon aufgegeben hast — das ist der ehrliche Test.",
       close: "Schließen",
     },
+    email: {
+      subject: "Willkommen auf der Vidya-Warteliste",
+      heading: "Hey {name}, willkommen an Bord!",
+      intro:
+        "Wir freuen uns, dass du unserer Warteliste beitrittst. Dich erwarten exklusive Angebote und Neuigkeiten, damit du mehr über unsere Arbeit erfährst.",
+      thanks:
+        "Vielen Dank für dein Interesse! Wenn du Fragen oder Feedback hast, antworte einfach auf diese E-Mail — wir freuen uns über deine Nachricht.",
+      sentTo: "Diese E-Mail wurde an {email} versendet.",
+      why: "Du hast diese E-Mail erhalten, weil du dich für unsere Warteliste angemeldet hast.",
+    },
   },
 
   origin: {

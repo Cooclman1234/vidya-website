@@ -271,6 +271,16 @@ const nl: Content = {
         "Een bevestiging is onderweg naar je inbox. Neem het college mee dat je al had opgegeven — dat is de eerlijke test.",
       close: "Sluiten",
     },
+    email: {
+      subject: "Welkom op de Vidya-wachtlijst",
+      heading: "Hey {name}, welkom aan boord!",
+      intro:
+        "Fijn dat je je aanmeldt voor onze wachtlijst. Je krijgt exclusieve aanbiedingen en nieuws, zodat je meer te weten komt over waar we aan werken.",
+      thanks:
+        "Bedankt voor je interesse! Heb je vragen of feedback, beantwoord dan gewoon deze e-mail — we horen graag van je.",
+      sentTo: "Deze e-mail is verzonden naar {email}.",
+      why: "Je ontvangt deze e-mail omdat je je hebt aangemeld voor onze wachtlijst.",
+    },
   },
 
   origin: {

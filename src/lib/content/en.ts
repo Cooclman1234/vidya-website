@@ -352,6 +352,19 @@ const waitlist = {
       "A confirmation is on its way to your inbox. Bring the lecture you have already given up on — that is the fair test.",
     close: "Close",
   },
+  /* The confirmation email. Lives here rather than in the send code so the
+     message a reader gets is in the language they were reading the site in,
+     and so a translator owns the words. {name} and {email} are replaced. */
+  email: {
+    subject: "Welcome to the Vidya waitlist",
+    heading: "Hey {name}, welcome aboard!",
+    intro:
+      "We are glad you are joining our waitlist. Exclusive offers and news are on their way, so you can find out more about what we are building.",
+    thanks:
+      "Thank you for your interest! If you have questions or feedback, just reply to this email — we would love to hear from you.",
+    sentTo: "This email was sent to {email}.",
+    why: "You received this email because you signed up for our waitlist.",
+  },
 };
 
 /* -------------------------------------------------------------------------- */

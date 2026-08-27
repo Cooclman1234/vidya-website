@@ -1,6 +1,6 @@
 import { Band } from "./Section";
 import { WaitlistForm } from "./WaitlistForm";
-import { getContent } from "@/lib/content";
+import { getContent, getLocale } from "@/lib/content";
 import s from "./CtaBand.module.css";
 
 /**
@@ -176,6 +176,7 @@ function WavyArrow({ className }: { className: string }) {
 /** The closing banner. Identical on every page — it is the one loud surface. */
 export async function CtaBand({ id = "start" }: { id?: string }) {
   const { waitlist, site, ui } = await getContent();
+  const lang = await getLocale();
 
   return (
     <Band id={id} className={s.band}>
@@ -197,6 +198,7 @@ export async function CtaBand({ id = "start" }: { id?: string }) {
             waitlist={waitlist}
             ctaLabel={site.ctaLabel}
             joinedLabel={ui.joined}
+            lang={lang}
             centered
           />
           <HookArrow className={`${s.arrow} ${s.arrowRight}`} />
