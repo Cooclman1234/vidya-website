@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Edges, Html } from "@react-three/drei";
 import { Color, type Group, type Mesh, type MeshLambertMaterial } from "three";
-import { Frame, Stage, PALETTE, labelClass, useSway } from "./Frame";
+import { Frame, FitWidth, NARROW, Stage, PALETTE, labelClass, useCanvasWidth, useSway } from "./Frame";
 import type { Content } from "@/lib/content/en";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
@@ -240,6 +240,15 @@ function Block({ target }: { target: Target }) {
   );
 }
 
+/* The world box the widest of the four arrangements needs.
+
+   Stage 01 is the largest: the pile scatters 5.4 across and 3.2 deep, and under
+   this camera the depth leans into the horizontal as well, so the drawing is
+   about 7.4 units wide on screen where the pile itself is only 5.4. The scene
+   was held at a fixed zoom of 88, which is 7.4 x 88 = 650px of drawing — fine
+   in a frame 1000px across and a third of the way off both edges of a phone. */
+const WORLD = { width: 7.2, height: 5.6 } as const;
+
 function Lattice({
   stage,
   spin,
@@ -253,10 +262,12 @@ function Lattice({
 }) {
   const group = useRef<Group>(null);
   const targets = useMemo(() => targetsFor(stage), [stage]);
+  const narrow = useCanvasWidth() < NARROW;
   useSway(group, { amount: 0.4, spin, spinRate: 0.12 });
 
   return (
     <group ref={group} position={[0, -0.15, 0]}>
+      <FitWidth worldWidth={WORLD.width} worldHeight={WORLD.height} maxZoom={88} />
       {targets.map((t, i) => (
         <Block key={i} target={t} />
       ))}
@@ -270,14 +281,14 @@ function Lattice({
             whiteSpace: "nowrap",
           }}
         >
-          <span className={labelClass.accent}>
+          <span className={narrow ? labelClass.small.accent : labelClass.accent}>
             {pipeline[stage].n} — {pipeline[stage].title}
           </span>
           {/* Only under the pile: the heap of pages is the obvious way in, and
               on its own it implies it is the only one. */}
           {stage === 0 && (
             <span
-              className={labelClass.ghost}
+              className={narrow ? labelClass.small.ghost : labelClass.ghost}
               /* It sits low enough to cross the top sheets of the pile, so it
                  carries its own paper behind it rather than reading through
                  whatever happens to be under it. */

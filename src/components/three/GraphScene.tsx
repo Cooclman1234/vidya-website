@@ -4,7 +4,18 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Edges, Html, Line } from "@react-three/drei";
 import { Color, type Group, type Mesh, type MeshLambertMaterial } from "three";
-import { Frame, Stage, PALETTE, ease, labelClass, useHoverCursor, useSway } from "./Frame";
+import {
+  Frame,
+  FitWidth,
+  NARROW,
+  Stage,
+  PALETTE,
+  ease,
+  labelClass,
+  useCanvasWidth,
+  useHoverCursor,
+  useSway,
+} from "./Frame";
 import type { Content } from "@/lib/content/en";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
@@ -128,7 +139,15 @@ function NodeCube({
   );
 }
 
-function Graph({ spin, onTier }: { spin: boolean; onTier: (t: number) => void }) {
+function Graph({
+  spin,
+  onTier,
+  narrow,
+}: {
+  spin: boolean;
+  onTier: (t: number) => void;
+  narrow: boolean;
+}) {
   const group = useRef<Group>(null);
   const { nodes, edges } = useMemo(buildGraph, []);
   const [wave, setWave] = useState(TIERS.length - 1);
@@ -149,11 +168,11 @@ function Graph({ spin, onTier }: { spin: boolean; onTier: (t: number) => void })
   const activeTier = hover ?? wave;
   useEffect(() => onTier(activeTier), [activeTier, onTier]);
 
+  /* Nudged aside only when there is an axis beside it to make room for. */
+  const sx = narrow ? 0 : GRAPH_SX;
+
   return (
-    <group
-      ref={group}
-      position={[GRAPH_SX * SCREEN_RIGHT[0], 0, GRAPH_SX * SCREEN_RIGHT[2]]}
-    >
+    <group ref={group} position={[sx * SCREEN_RIGHT[0], 0, sx * SCREEN_RIGHT[2]]}>
       {edges.map(([a, b], i) => (
         <Line
           key={i}
@@ -220,6 +239,63 @@ function TierAxis({ active, labels }: { active: number; labels: string[] }) {
   );
 }
 
+/**
+ * The graph itself, plus whichever way of naming its tiers the canvas has room
+ * for.
+ *
+ * On anything wider than a phone that is the fixed axis down the left. Below
+ * NARROW the axis cannot be drawn at all: its longest name is over half the
+ * width of a 375px screen, so on a phone the five labels were laid across the
+ * left edge of the canvas with their first words cut off, and the model — still
+ * carrying the offset that had been making room for them — was pushed off the
+ * right. So the phone gets one label instead of five, naming only the tier the
+ * wave is on, centred over a model that now sits in the middle of its frame.
+ */
+function Scene({
+  spin,
+  tier,
+  onTier,
+  labels,
+}: {
+  spin: boolean;
+  tier: number;
+  onTier: (t: number) => void;
+  labels: string[];
+}) {
+  const isNarrow = useCanvasWidth() < NARROW;
+
+  return (
+    <>
+      {/* The world box the drawing has to fit inside. The wide one carries the
+          axis column on its left; the narrow one is the graph alone. Capped at
+          the zoom the scene was drawn for, so no frame large enough to hold it
+          comfortably has it blown up past that. */}
+      <FitWidth
+        worldWidth={isNarrow ? 9.0 : 13.2}
+        worldHeight={7.4}
+        maxZoom={44}
+      />
+
+      {isNarrow ? (
+        <ActiveTier label={labels[tier] ?? ""} />
+      ) : (
+        <TierAxis active={tier} labels={labels} />
+      )}
+
+      <Graph spin={spin} onTier={onTier} narrow={isNarrow} />
+    </>
+  );
+}
+
+/** The one label a phone-width canvas has room for: the tier being walked. */
+function ActiveTier({ label }: { label: string }) {
+  return (
+    <Html position={[0, 3.0, 0]} center zIndexRange={[10, 0]}>
+      <span className={labelClass.small.accent}>{label}</span>
+    </Html>
+  );
+}
+
 export default function GraphScene({
   viz,
   height = 480,
@@ -240,8 +316,12 @@ export default function GraphScene({
       {/* A flatter camera than the other scenes: here the vertical order is
           the whole point, so the tiers must not fold into each other. */}
       <Stage zoom={44} cameraPosition={[8, 3.4, 9]}>
-        <TierAxis active={tier} labels={viz.graph.tiers} />
-        <Graph spin={spin && !reduced} onTier={onTier} />
+        <Scene
+          spin={spin && !reduced}
+          tier={tier}
+          onTier={onTier}
+          labels={viz.graph.tiers}
+        />
       </Stage>
     </Frame>
   );

@@ -1,10 +1,19 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Edges, Html } from "@react-three/drei";
 import { Color, type Group, type Mesh, type MeshLambertMaterial } from "three";
-import { Frame, Stage, PALETTE, labelClass, useSway } from "./Frame";
+import {
+  Frame,
+  FitWidth,
+  NARROW,
+  Stage,
+  PALETTE,
+  footClass,
+  labelClass,
+  useSway,
+} from "./Frame";
 import type { Content } from "@/lib/content/en";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
@@ -124,7 +133,7 @@ function Piece({ index, speed }: { index: number; speed: number }) {
   );
 }
 
-function Gate({ label }: { label: string }) {
+function Gate({ label, narrow }: { label: string; narrow: boolean }) {
   return (
     <group position={[0, 0.1, 0]}>
       <mesh>
@@ -135,38 +144,108 @@ function Gate({ label }: { label: string }) {
         <boxGeometry args={[0.09, 4.6, 0.09]} />
         <meshLambertMaterial color={PALETTE.accent} />
       </mesh>
+      {/* The one label that stays on a phone: it is short, it is centred, and
+          without it the gate is an unexplained blue plane. */}
       <Html position={[0, 2.65, 0]} center zIndexRange={[10, 0]}>
-        <span className={labelClass.accent}>{label}</span>
+        <span className={narrow ? labelClass.small.accent : labelClass.accent}>
+          {label}
+        </span>
       </Html>
     </group>
   );
 }
 
-function Flow({ speed, copy }: { speed: number; copy: Content["viz"]["converge"] }) {
+/* The world box the drawing occupies: material entering at x = -4.6, the gate
+   at 0, the finished stack out to 3.45, and 5.2 of depth across the three
+   source lanes, which under this camera leans into the horizontal too. Where
+   the source labels are drawn as well the box is widened to hold them. */
+const WORLD = { width: 9.8, height: 7.0 } as const;
+
+/* Even without the source labels the run is not symmetric about the origin —
+   material enters at x = -4.6 and the finished stack only reaches 3.45 — so
+   left alone it sits about a fifth of the frame left of centre. Same fix as
+   CENTRING above, measured for the drawing rather than for the labels. */
+const NARROW_CENTRING = 0.75;
+
+function Flow({
+  speed,
+  copy,
+  narrow,
+}: {
+  speed: number;
+  copy: Content["viz"]["converge"];
+  narrow: boolean;
+}) {
   const group = useRef<Group>(null);
   useSway(group, { amount: 0.28 });
 
   return (
     <group
       ref={group}
-      position={[CENTRING * RIGHT[0], -0.25, CENTRING * RIGHT[2]]}
+      /* Two different corrections: the labels hang a long way off the left, so
+         a drawing without them needs a much smaller nudge than one with. */
+      position={[
+        (narrow ? NARROW_CENTRING : CENTRING) * RIGHT[0],
+        -0.25,
+        (narrow ? NARROW_CENTRING : CENTRING) * RIGHT[2],
+      ]}
     >
-      <Gate label={copy.gate} />
+      <Gate label={copy.gate} narrow={narrow} />
 
-      {SOURCES.map((src, i) => (
-        <Html key={i} position={[-4.6, src.labelY, src.z]} center zIndexRange={[10, 0]}>
-          <span className={labelClass.base}>{copy.sources[i] ?? ""}</span>
-        </Html>
-      ))}
+      {/* The names of the three kinds of material, and of what leaves. They
+          are set in fixed pixels, so a phone-width canvas cannot hold them
+          beside a model that already spans the frame — they were being drawn
+          off both edges at once. There they are said in the caption under the
+          stage instead; see the `foot` below. */}
+      {!narrow && (
+        <>
+          {SOURCES.map((src, i) => (
+            <Html key={i} position={[-4.6, src.labelY, src.z]} center zIndexRange={[10, 0]}>
+              <span className={labelClass.base}>{copy.sources[i] ?? ""}</span>
+            </Html>
+          ))}
 
-      <Html position={[3.15, 2.0, 0]} center zIndexRange={[10, 0]}>
-        <span className={labelClass.base}>{copy.output}</span>
-      </Html>
+          <Html position={[3.15, 2.0, 0]} center zIndexRange={[10, 0]}>
+            <span className={labelClass.base}>{copy.output}</span>
+          </Html>
+        </>
+      )}
 
       {Array.from({ length: COUNT }, (_, i) => (
         <Piece key={i} index={i} speed={speed} />
       ))}
     </group>
+  );
+}
+
+/**
+ * The scene, sized for the frame it actually got.
+ *
+ * `narrow` is decided once, outside the canvas, and handed in — the caption
+ * under the stage and the labels inside it are two halves of one choice, and
+ * measuring the canvas separately would let them disagree over the 4px the
+ * frame's borders take, in which window the source names would vanish from
+ * both places at once.
+ */
+function Scene({
+  speed,
+  copy,
+  narrow,
+}: {
+  speed: number;
+  copy: Content["viz"]["converge"];
+  narrow: boolean;
+}) {
+  return (
+    <>
+      <FitWidth
+        /* Wide enough for the source labels where they are drawn. */
+        worldWidth={narrow ? WORLD.width : WORLD.width + 4.2}
+        worldHeight={WORLD.height}
+        maxZoom={58}
+      />
+      <Flow speed={speed} copy={copy} narrow={narrow} />
+    </>
   );
 }
 
@@ -178,16 +257,47 @@ export default function ConvergeScene({
   height?: number;
 }) {
   const reduced = useReducedMotion();
+  const [narrow, setNarrow] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+
+  /* The caption belongs to the frame rather than to the canvas, so the decision
+     has to be made out here too. Measured on the wrapper rather than read from
+     a media query: what governs is the width of THIS frame, which on a page
+     that puts a diagram in a column is not the width of the window. */
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const measure = () => setNarrow(el.getBoundingClientRect().width < NARROW);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const copy = viz.converge;
 
   return (
-    <Frame
-      title={viz.converge.title}
-      hint={viz.dragHint}
-      height={height}
-    >
-      <Stage zoom={58} cameraPosition={[7.5, 4.6, 9]}>
-        <Flow speed={reduced ? 0 : 0.085} copy={viz.converge} />
-      </Stage>
-    </Frame>
+    <div ref={frame}>
+      <Frame
+        title={copy.title}
+        hint={viz.dragHint}
+        height={height}
+        foot={
+          narrow ? (
+            <>
+              <span className={footClass.strong}>{copy.sources.join(" · ")}</span>
+              <span className={footClass.arrow}>→</span>
+              <span className={footClass.strong}>{copy.gate}</span>
+              <span className={footClass.arrow}>→</span>
+              <span className={footClass.strong}>{copy.output}</span>
+            </>
+          ) : undefined
+        }
+      >
+        <Stage zoom={58} cameraPosition={[7.5, 4.6, 9]}>
+          <Scene speed={reduced ? 0 : 0.085} copy={copy} narrow={narrow} />
+        </Stage>
+      </Frame>
+    </div>
   );
 }

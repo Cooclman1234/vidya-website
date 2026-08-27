@@ -122,22 +122,45 @@ export function Compare({
   );
 }
 
+/**
+ * The numbered list every long page is built out of: a figure, a title and a
+ * paragraph, ruled top and bottom.
+ *
+ * Three columns on a wide screen, one on a phone — the collapse lives in
+ * UI.module.css so it can carry a media query, which is the whole reason this
+ * is a shared component rather than a grid written inline on each page. The
+ * for-anyone list used to do exactly that and had no phone layout at all: its
+ * three tracks stayed side by side down to 375px, which left the prose a
+ * column one word wide running off the right edge of the screen.
+ */
 export function NumberedRows({
   items,
+  headingLevel = 3,
 }: {
-  items: readonly { n: string; title: string; body: string }[];
+  items: readonly { n: string; title: string; body: string; detail?: string }[];
+  /** 2 where the rows are the page's own top-level list, under its <h1>. */
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+
   return (
     <div className={s.rows}>
       {items.map((item) => (
         <div key={item.n} className={s.row}>
           <p className={s.rowN}>{item.n}</p>
-          <h3 className="h4" style={{ fontSize: 24, lineHeight: "28px" }}>
+          <Heading className="h4" style={{ fontSize: 24, lineHeight: "28px" }}>
             {item.title}
-          </h3>
-          <p className="body body--muted" style={{ maxWidth: "52ch" }}>
-            {item.body}
-          </p>
+          </Heading>
+          <div>
+            <p className="body body--muted" style={{ maxWidth: "52ch" }}>
+              {item.body}
+            </p>
+            {item.detail && (
+              <p className="small" style={{ marginTop: 12, maxWidth: "52ch" }}>
+                {item.detail}
+              </p>
+            )}
+          </div>
         </div>
       ))}
     </div>

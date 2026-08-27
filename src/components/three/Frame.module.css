@@ -49,6 +49,33 @@
   touch-action: pan-y;
 }
 
+/* The caption under the stage. Where a scene's in-canvas labels cannot fit
+   beside the model on a phone, they are said here instead — the picture keeps
+   its own frame and nothing is drawn half off the edge of the canvas. */
+.foot {
+  border-top: var(--rule-w) solid var(--rule);
+  padding: 12px 16px;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink-70);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.footStrong {
+  color: var(--ink);
+}
+
+.footArrow {
+  color: var(--accent);
+  font-weight: 800;
+}
+
 .footBar {
   display: flex;
   gap: var(--rule-w);
@@ -103,6 +130,13 @@
   background: var(--accent);
   color: var(--paper);
   border-color: var(--accent);
+}
+
+/* On a phone-width canvas the same label has to fit a box a third as wide. */
+.labelSmall {
+  font-size: 11px;
+  line-height: 15px;
+  padding: 3px 6px;
 }
 
 .labelGhost {

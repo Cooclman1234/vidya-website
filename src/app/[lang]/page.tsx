@@ -8,6 +8,15 @@ import { GraphViz, VIZ_HEIGHT } from "@/components/three/Viz";
 import { getContent, getLocale } from "@/lib/content";
 import { localePath } from "@/lib/locale";
 
+/**
+ * The first-person "why this exists" section, off.
+ *
+ * Hidden rather than deleted, at the owner's request — the section, its copy in
+ * every dictionary (`origin` in lib/content/*.ts) and the rule above it are all
+ * still here. Flip this to `true` to put it back exactly as it was.
+ */
+const SHOW_ORIGIN = false;
+
 export default async function HomePage() {
   const { audiences, home, origin, pipeline, ui, pages, viz } = await getContent();
   const lang = await getLocale();
@@ -104,25 +113,30 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      <Rule />
-
       {/* --- why it exists ---------------------------------------------------
-          The one section written in the first person. It sits last because it
+          The one section written in the first person. It sat last because it
           answers "why should I believe you" — a question the reader only has
-          once they have understood what the thing does. */}
-      <Section>
-        <Eyebrow>{origin.eyebrow}</Eyebrow>
-        <h2 className="display h2" style={{ margin: "var(--s3) 0 var(--s5)" }}>
-          {origin.title}
-        </h2>
-        <div style={{ display: "grid", gap: "var(--s3)" }}>
-          {origin.paragraphs.map((para) => (
-            <p key={para} className="body">
-              {para}
-            </p>
-          ))}
-        </div>
-      </Section>
+          once they have understood what the thing does. Currently hidden; see
+          SHOW_ORIGIN at the top of this file. */}
+      {SHOW_ORIGIN && (
+        <>
+          <Rule />
+
+          <Section>
+            <Eyebrow>{origin.eyebrow}</Eyebrow>
+            <h2 className="display h2" style={{ margin: "var(--s3) 0 var(--s5)" }}>
+              {origin.title}
+            </h2>
+            <div style={{ display: "grid", gap: "var(--s3)" }}>
+              {origin.paragraphs.map((para) => (
+                <p key={para} className="body">
+                  {para}
+                </p>
+              ))}
+            </div>
+          </Section>
+        </>
+      )}
 
       <CtaBand />
     </>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Section } from "@/components/Section";
 import { Rule } from "@/components/Rule";
 import { CtaBand } from "@/components/CtaBand";
-import { Eyebrow, PageHeader } from "@/components/UI";
+import { Eyebrow, NumberedRows, PageHeader } from "@/components/UI";
 import { ConvergeViz, VIZ_HEIGHT } from "@/components/three/Viz";
 import { getContent, getLocale } from "@/lib/content";
 import { alternatesFor } from "@/lib/seo";
@@ -43,35 +43,20 @@ export default async function ForAnyonePage() {
         <div style={{ marginTop: "var(--space-section)" }}>
           <Eyebrow>{p.listEyebrow}</Eyebrow>
         </div>
-        <div style={{ marginTop: "var(--s5)", borderTop: "2px solid var(--rule)" }}>
-          {audiences.map((a, i) => (
-            <div
-              key={a.title}
-              style={{
-                display: "grid",
-                gridTemplateColumns: "minmax(64px, 120px) minmax(0, 340px) minmax(0, 1fr)",
-                gap: "var(--s4) clamp(24px, 4vw, 72px)",
-                alignItems: "start",
-                paddingBlock: "var(--space-row)",
-                borderBottom: "2px solid var(--rule)",
-              }}
-            >
-              <p style={{ fontWeight: 800, fontSize: 15, lineHeight: "28px" }}>
-                {String(i + 1).padStart(2, "0")}
-              </p>
-              <h2 className="h4" style={{ fontSize: 24, lineHeight: "28px" }}>
-                {a.title}
-              </h2>
-              <div>
-                <p className="body" style={{ maxWidth: "52ch" }}>
-                  {a.body}
-                </p>
-                <p className="small" style={{ marginTop: 12, maxWidth: "52ch" }}>
-                  {a.detail}
-                </p>
-              </div>
-            </div>
-          ))}
+        {/* The same numbered list the other long pages use, rather than a grid
+            written out here — which is what this was, and it carried no phone
+            layout, so on a 375px screen the three tracks stayed side by side
+            and the prose ran off the edge of the screen one word per line. */}
+        <div style={{ marginTop: "var(--s5)" }}>
+          <NumberedRows
+            headingLevel={2}
+            items={audiences.map((a, i) => ({
+              n: String(i + 1).padStart(2, "0"),
+              title: a.title,
+              body: a.body,
+              detail: a.detail,
+            }))}
+          />
         </div>
       </Section>
 

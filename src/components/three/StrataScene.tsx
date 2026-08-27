@@ -4,9 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Edges, Html } from "@react-three/drei";
 import type { Group, Mesh, MeshLambertMaterial } from "three";
-import { Frame, Stage, PALETTE, labelClass, useHoverCursor, useSway } from "./Frame";
+import {
+  Frame,
+  FitWidth,
+  NARROW,
+  Stage,
+  PALETTE,
+  labelClass,
+  useCanvasWidth,
+  useHoverCursor,
+  useSway,
+} from "./Frame";
 import type { Content } from "@/lib/content/en";
 import { useReducedMotion } from "@/lib/useReducedMotion";
+import s from "./Strata.module.css";
 
 /** How long the automatic descent rests on each level. */
 const DWELL = 2600;
@@ -126,6 +137,23 @@ function Piers({ revealedCount }: { revealedCount: number }) {
   );
 }
 
+/* The world box the stack occupies, with a little air.
+
+   The stack is 5.58 across and 3.35 deep at its widest layer and spans 4.7 in
+   height; under this camera the depth leans into both screen axes, which is
+   why the height allowance is the larger of the two even though the model is
+   wider than it is tall. */
+const WORLD = { width: 6.6, height: 7.2 } as const;
+
+/* The stack is not symmetric about y = 0: the bottom layer is more than twice
+   the width and depth of the top one, and under this camera both of those lean
+   downward on screen, so the drawing hangs about 0.3 world units below the
+   origin before anything is moved, and a layer that has not been opened yet
+   sits another 0.55 lower still. In a frame 480px tall none of that shows; in
+   a 323px one it and the -0.4 nudge together put the bottom slab through the
+   floor of the frame. `CENTRED` is the offset that actually centres it. */
+const CENTRED = 0.6;
+
 function Stack({
   revealedCount,
   selected,
@@ -133,21 +161,24 @@ function Stack({
   spin,
   showLabels,
   offsetX,
+  offsetY,
   names,
 }: {
   revealedCount: number;
   selected: number;
   onSelect: (i: number) => void;
   spin: boolean;
+  /** Only where there is width beside the model to hang them in. */
   showLabels: boolean;
   offsetX: number;
+  offsetY: number;
   names: string[];
 }) {
   const group = useRef<Group>(null);
   useSway(group, { amount: 0.34, spin, spinRate: 0.16 });
 
   return (
-    <group ref={group} position={[offsetX, -0.4, 0]}>
+    <group ref={group} position={[offsetX, offsetY, 0]}>
       <Piers revealedCount={revealedCount} />
       {LAYERS.map((layer, i) => (
         <Slab
@@ -162,6 +193,58 @@ function Stack({
         />
       ))}
     </group>
+  );
+}
+
+/**
+ * The stack, sized and placed for the canvas it actually got.
+ *
+ * On a wide frame it keeps its old arrangement: shifted left, with each layer's
+ * name hanging off its right edge. A phone-width frame has room for one or the
+ * other and not both — the longest name is most of the width of a 375px screen
+ * — and the labels were being drawn straight off the right edge of the canvas
+ * with the model pushed off the left. So below NARROW the labels come off and
+ * the stack moves back to the middle. Nothing is lost by it: the paragraph
+ * under the frame already names the level that is open, and follows the same
+ * `selected` state the accent label did.
+ */
+function Fitted({
+  interactive,
+  revealed,
+  selected,
+  onSelect,
+  spin,
+  names,
+}: {
+  interactive: boolean;
+  revealed: number;
+  selected: number;
+  onSelect: (i: number) => void;
+  spin: boolean;
+  names: string[];
+}) {
+  const narrow = useCanvasWidth() < NARROW;
+  const labels = interactive && !narrow;
+
+  return (
+    <>
+      <FitWidth
+        /* Room for the label column on the right where one is drawn. */
+        worldWidth={labels ? WORLD.width + 3.6 : WORLD.width}
+        worldHeight={WORLD.height}
+        maxZoom={interactive ? 44 : 52}
+      />
+      <Stack
+        revealedCount={revealed}
+        selected={selected}
+        onSelect={onSelect}
+        spin={spin}
+        showLabels={labels}
+        offsetX={labels ? -1.6 : 0}
+        offsetY={narrow ? CENTRED : -0.4}
+        names={names}
+      />
+    </>
   );
 }
 
@@ -231,8 +314,9 @@ export default function StrataScene({
         }}
       >
         <Stage zoom={interactive ? 44 : 52}>
-          <Stack
-            revealedCount={revealed}
+          <Fitted
+            interactive={interactive}
+            revealed={revealed}
             selected={selected}
             onSelect={(i) => {
               setTouched(true);
@@ -240,24 +324,13 @@ export default function StrataScene({
               setRevealed((n) => Math.max(n, i + 1));
             }}
             spin={spin && !reduced}
-            showLabels={interactive}
-            offsetX={interactive ? -1.6 : 0}
             names={depthLevels.map((d) => d.name)}
           />
         </Stage>
       </Frame>
 
       {interactive && (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "minmax(0,1fr) auto",
-            gap: "var(--s4)",
-            alignItems: "start",
-            borderTop: "var(--rule-w) solid var(--rule)",
-            paddingTop: "var(--s4)",
-          }}
-        >
+        <div className={s.readout}>
           <div>
             <p className="h4" style={{ fontSize: 23, lineHeight: "30px", marginBottom: 8 }}>
               {current.name}
@@ -272,10 +345,7 @@ export default function StrataScene({
               {current.example}
             </p>
           </div>
-          <p
-            className="eyebrow"
-            style={{ color: "var(--ink-70)", textAlign: "right", whiteSpace: "nowrap" }}
-          >
+          <p className={`eyebrow ${s.depth}`}>
             {atFloor
               ? viz.strata.atFloor
               : viz.strata.depthOf

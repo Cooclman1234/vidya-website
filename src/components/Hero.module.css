@@ -64,6 +64,24 @@
    that stops where the paragraph stops does not read as ground. */
 .strip {
   margin-inline: calc(var(--gutter) * -1);
+  /* Read by the scene inside it, which sets its own box from this. The height
+     belongs to the drawing's shape rather than to the strip, and only CSS can
+     see the viewport, so it is handed down as a variable. */
+  --strip-height: clamp(230px, 32vw, 440px);
+}
+
+/* Under about 620px the drawing is a four- or five-column row, both of which
+   are a shade over twice as wide as they are tall. Sized for that aspect the
+   band is exactly as deep as the picture in it; at the 230px the clamp above
+   was giving it, a third of the band was empty paper over the tallest stack —
+   and it cost the reader that much of a small screen to show it.
+
+   The 40px is the pair of gutters at these widths: what the drawing has to fit
+   is the strip, not the viewport. */
+@media (max-width: 620px) {
+  .strip {
+    --strip-height: max(150px, calc(42vw - 20px));
+  }
 }
 
 @media (max-width: 900px) {

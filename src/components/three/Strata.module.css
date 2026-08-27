@@ -1,0 +1,37 @@
+/* --------------------------------------------------------------------------
+   The readout under the interactive stack: which level is open, what it is,
+   and how far down the reader has gone.
+
+   Two columns on a wide screen and one on a phone. It was written inline on
+   the component as a fixed `minmax(0,1fr) auto` pair, and the right-hand cell
+   is an un-wrappable line of uppercase — so on a 375px screen it took most of
+   the row and left the prose beside it a column about one word wide.
+   -------------------------------------------------------------------------- */
+.readout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s4);
+  align-items: start;
+  border-top: var(--rule-w) solid var(--rule);
+  padding-top: var(--s4);
+}
+
+.depth {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--ink-70);
+}
+
+@media (max-width: 640px) {
+  .readout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+  }
+
+  /* Reading order puts the count first on one column: it is the shorter line
+     and it says where you are before the level is described. */
+  .depth {
+    order: -1;
+    text-align: left;
+  }
+}

@@ -22,6 +22,23 @@ export const PALETTE = {
 } as const;
 
 /**
+ * How tall a stage of a given nominal height actually is.
+ *
+ * The nominal height is the one the desktop layout was drawn for. A phone gets
+ * the same number of pixels of height against a third of the width, which is
+ * what turned every frame on a 375px screen into a portrait box with a small
+ * drawing marooned in the middle of it. Capping the height against the viewport
+ * keeps a frame roughly as wide as it is tall wherever the column is narrow,
+ * and leaves every width above about 560px exactly as it was.
+ *
+ * Duplicated as a literal in Viz.tsx, deliberately: importing it from here
+ * would pull three.js into the first payload, which is the one thing that file
+ * exists to prevent.
+ */
+export const stageHeight = (height: number) =>
+  `min(${height}px, max(300px, 86vw))`;
+
+/**
  * The chrome around every 3D visualisation: a ruled frame with a title bar and
  * optional step controls, so a canvas sits in the page like any other block of
  * the system rather than floating in it.
@@ -33,6 +50,7 @@ export function Frame({
   steps,
   activeStep,
   onStep,
+  foot,
   children,
 }: {
   title: string;
@@ -41,6 +59,12 @@ export function Frame({
   steps?: readonly string[];
   activeStep?: number;
   onStep?: (i: number) => void;
+  /**
+   * A line of text under the stage. Where a scene has labels that cannot fit
+   * beside the model on a phone, they are said here instead of being drawn
+   * half off the edge of the canvas.
+   */
+  foot?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -50,9 +74,11 @@ export function Frame({
         {hint && <span className={s.barHint}>{hint}</span>}
       </figcaption>
 
-      <div className={s.stage} style={{ height }}>
+      <div className={s.stage} style={{ height: stageHeight(height) }}>
         {children}
       </div>
+
+      {foot && <div className={s.foot}>{foot}</div>}
 
       {steps && steps.length > 0 && (
         <div className={s.footBar}>
@@ -252,6 +278,29 @@ export function useHoverCursor() {
 }
 
 /**
+ * The canvas's own width, in CSS pixels.
+ *
+ * `state.size` is the element box, not the drawing buffer, so this is the same
+ * number a media query would see — which is what a scene needs in order to
+ * decide whether there is room beside the model for a column of labels.
+ */
+export function useCanvasWidth() {
+  return useThree((state) => state.size.width);
+}
+
+/**
+ * Below this a frame has no room beside the model for a column of labels.
+ *
+ * Set by the tightest of the four scenes, the prerequisite graph: its axis sits
+ * 3.2 world units left of centre — about 140px at the zoom it is drawn at — and
+ * its longest tier name is another 142px wide, so the axis needs 283px of
+ * half-frame before its first word starts going off the edge. Everything else
+ * clears that comfortably; one threshold for all four keeps the diagrams
+ * changing over together rather than one at a time down the width.
+ */
+export const NARROW = 580;
+
+/**
  * Keeps a given span of world units inside the canvas, whatever its size.
  * Without it a composition has to be zoomed for the smallest box it will ever
  * meet, and then looks lost in every box larger than that. Pass `worldHeight`
@@ -285,6 +334,17 @@ export const labelClass = {
   base: s.label,
   accent: `${s.label} ${s.labelAccent}`,
   ghost: `${s.label} ${s.labelGhost}`,
+  /** The same three, set smaller for a phone-width canvas. */
+  small: {
+    base: `${s.label} ${s.labelSmall}`,
+    accent: `${s.label} ${s.labelAccent} ${s.labelSmall}`,
+    ghost: `${s.label} ${s.labelGhost} ${s.labelSmall}`,
+  },
+};
+
+export const footClass = {
+  strong: s.footStrong,
+  arrow: s.footArrow,
 };
 
 export const fallbackClass = {

@@ -46,8 +46,15 @@ const ROW_ANGLE = Math.atan2(0.6644, 0.7475); // same direction, as a Y rotation
  * the box it will be chosen for, so the drawing fills the strip at every
  * width instead of floating in the middle of it. Compared against `width`,
  * which is the strip's own measured width, not the viewport's. */
+/* The phone row was [5, 8, 4]. Three columns is too few for a picture whose
+   whole subject is a row of things being built: with one column's worth of
+   blocks folded away at any moment, a third of the drawing was always missing,
+   and at that size the two survivors read as towers rather than as a skyline.
+   Four shorter columns cost about a fifth of the block size and buy back a
+   picture that is standing most of the time — a column of six is fully up for
+   twice as long in a cycle as a column of eight. */
 const LAYOUTS = [
-  { upTo: 420, columns: [5, 8, 4] },
+  { upTo: 420, columns: [4, 6, 3, 5] },
   { upTo: 560, columns: [4, 8, 5, 8, 4] },
   { upTo: 760, columns: [4, 8, 5, 9, 4, 7, 3] },
   { upTo: Infinity, columns: [5, 9, 4, 8, 11, 5, 9, 4, 7] },
@@ -216,7 +223,9 @@ function Field({ animate, columns }: { animate: boolean; columns: number[] }) {
 }
 
 export default function FoundationScene({
-  height = "clamp(230px, 32vw, 440px)",
+  /* Set by Hero.module.css, which is the only thing that can see the viewport.
+     The literal is the fallback for any other host. */
+  height = "var(--strip-height, clamp(230px, 32vw, 440px))",
 }: {
   height?: number | string;
 }) {
