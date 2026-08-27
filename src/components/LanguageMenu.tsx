@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import posthog from "posthog-js";
 import { useEffect, useId, useRef, useState } from "react";
 import {
   LOCALE_COOKIE,
@@ -12,6 +11,7 @@ import {
   switchLocalePath,
   type Locale,
 } from "@/lib/locale";
+import { capture } from "@/lib/analytics";
 import s from "./LanguageMenu.module.css";
 
 /**
@@ -115,7 +115,7 @@ export function LanguageMenu({
                     // here instead of back on the browser's own guess.
                     document.cookie = `${LOCALE_COOKIE}=${locale};path=/;max-age=${LOCALE_COOKIE_MAX_AGE};SameSite=Lax`;
                     if (!isCurrent) {
-                      posthog.capture("language_changed", {
+                      capture("language_changed", {
                         from_locale: lang,
                         to_locale: locale,
                       });

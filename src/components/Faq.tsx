@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import posthog from "posthog-js";
+import { capture } from "@/lib/analytics";
 import s from "./UI.module.css";
 
 export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
@@ -20,7 +20,7 @@ export function Faq({ items }: { items: readonly { q: string; a: string }[] }) {
               aria-controls={`faq-answer-${i}`}
               onClick={() => {
                 const nextOpen = isOpen ? -1 : i;
-                posthog.capture("faq_item_toggled", { is_open: nextOpen === i });
+                capture("faq_item_toggled", { is_open: nextOpen === i });
                 setOpen(nextOpen);
               }}
             >

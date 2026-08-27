@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import posthog from "posthog-js";
+import { capture } from "@/lib/analytics";
 import type { Content } from "@/lib/content/en";
 import s from "./UI.module.css";
 
@@ -27,7 +27,7 @@ export function WaitlistForm({
           e.preventDefault();
           // No backend yet — the waitlist endpoint gets wired in here.
           if (email.trim()) {
-            posthog.capture("waitlist_form_submitted", {
+            capture("waitlist_form_submitted", {
               placement: centered ? "cta_band" : "inline",
             });
             setJoined(true);

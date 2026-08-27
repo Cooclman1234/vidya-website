@@ -6,6 +6,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["next", "dev", "--port", "3111"],
       "port": 3111
+    },
+    {
+      "name": "vidya-prod",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "start", "--port", "3210"],
+      "port": 3210
     }
   ]
 }
