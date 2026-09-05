@@ -100,6 +100,85 @@ export function Frame({
 }
 
 /**
+ * How long to wait before each re-probe for a WebGL context, in milliseconds.
+ *
+ * The first probe is immediate; the rest exist for the one failure that is not
+ * permanent. A browser will only hand out a limited number of live WebGL
+ * contexts (Safari is the strictest, and a phone stricter still), and react-
+ * three-fiber does not release the one it holds until half a second after the
+ * canvas unmounts. Two or three quick navigations between pages that each carry
+ * a hero strip and a diagram can therefore run the budget out for a moment. A
+ * second look shortly afterwards finds it free again.
+ */
+const PROBE_DELAYS = [0, 600, 1600];
+
+/** Whether a context can be had right now, without keeping it. */
+function canGetContext() {
+  try {
+    const probe = document.createElement("canvas");
+    const gl = (probe.getContext("webgl2") ??
+      probe.getContext("webgl")) as WebGLRenderingContext | null;
+    if (!gl) return false;
+    // Hand it straight back: on a browser that is already at its limit, a probe
+    // that kept its context would be the thing that denied the real one.
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether this browser will actually give us a WebGL context.
+ *
+ * Asked before a canvas is mounted rather than found out afterwards. THREE's
+ * renderer throws outright when the context cannot be created, and because
+ * react-three-fiber builds it inside an un-awaited async call the throw lands
+ * as an unhandled rejection: nothing catches it, no error boundary sees it, the
+ * frame is silently empty, and the only trace is a report in the error tracker.
+ * A browser with WebGL switched off or blocklisted, a GPU that has fallen over,
+ * a device out of memory, and a page that has momentarily used up its context
+ * budget all arrive the same way.
+ *
+ * `null` while the answer is not known yet, which is the first render only.
+ */
+function useWebGL() {
+  const [ok, setOk] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    // Asked once. A `false` is as settled an answer as a `true`: re-probing on
+    // every render would put the page in a loop of failing probes.
+    if (ok !== null) return;
+
+    let cancelled = false;
+    let attempt = 0;
+    let timer: number | undefined;
+
+    const probe = () => {
+      if (cancelled) return;
+      if (canGetContext()) {
+        setOk(true);
+        return;
+      }
+      attempt += 1;
+      if (attempt < PROBE_DELAYS.length) {
+        timer = window.setTimeout(probe, PROBE_DELAYS[attempt]);
+      } else {
+        setOk(false);
+      }
+    };
+
+    probe();
+    return () => {
+      cancelled = true;
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+  }, [ok]);
+
+  return ok;
+}
+
+/**
  * Orthographic canvas. No perspective distortion — the visualisations read as
  * axonometric drawings, which is the same drawing convention as the rest of the
  * page: flat planes, honest edges, no vanishing point.
@@ -121,6 +200,7 @@ export function Stage({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const webgl = useWebGL();
 
   useLayoutEffect(() => {
     const el = host.current;
@@ -166,7 +246,7 @@ export function Stage({
 
   return (
     <div ref={host} style={{ position: "absolute", inset: 0 }}>
-      {size && size.w > 0 && size.h > 0 && (
+      {webgl && size && size.w > 0 && size.h > 0 && (
         <Canvas
           orthographic
           camera={{ position: cameraPosition, zoom, near: -100, far: 200 }}

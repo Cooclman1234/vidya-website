@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Section } from "@/components/Section";
 import { Rule } from "@/components/Rule";
 import { CtaBand } from "@/components/CtaBand";
+import { WaitlistCta } from "@/components/WaitlistCta";
 import { PageHeader, Split } from "@/components/UI";
 import { StrataViz, VIZ_HEIGHT } from "@/components/three/Viz";
 import { getContent, getLocale } from "@/lib/content";
@@ -22,7 +23,16 @@ export default async function GroundUpPage() {
   return (
     <>
       <Section lead>
-        <PageHeader eyebrow={groundUp.eyebrow} title={groundUp.title} lede={groundUp.lede} />
+        <PageHeader
+          eyebrow={groundUp.eyebrow}
+          title={groundUp.title}
+          lede={groundUp.lede}
+          aside={
+            <div className="btn-row" style={{ marginTop: "var(--s5)" }}>
+              <WaitlistCta />
+            </div>
+          }
+        />
       </Section>
 
       <Rule />
@@ -48,6 +58,10 @@ export default async function GroundUpPage() {
             ))}
           </div>
         </Split>
+
+        <div className="btn-row" style={{ marginTop: "var(--s6)" }}>
+          <WaitlistCta />
+        </div>
       </Section>
 
       <CtaBand />

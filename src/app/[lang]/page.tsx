@@ -3,6 +3,7 @@ import { Section } from "@/components/Section";
 import { Rule } from "@/components/Rule";
 import { Hero } from "@/components/Hero";
 import { CtaBand } from "@/components/CtaBand";
+import { WaitlistCta } from "@/components/WaitlistCta";
 import { AudienceCards, Compare, Eyebrow, Split, Stats } from "@/components/UI";
 import { GraphViz, VIZ_HEIGHT } from "@/components/three/Viz";
 import { getContent, getLocale } from "@/lib/content";
@@ -59,6 +60,10 @@ export default async function HomePage() {
             withLabel={ui.withVidya}
           />
         </div>
+
+        <div className="btn-row" style={{ marginTop: "var(--s6)" }}>
+          <WaitlistCta />
+        </div>
       </Section>
 
       <Rule />
@@ -87,13 +92,15 @@ export default async function HomePage() {
                 <p className="small">{step.blurb}</p>
               </div>
             ))}
-            <Link
-              href={localePath(lang, "/how-it-works")}
-              className="btn btn--ghost"
-              style={{ justifySelf: "start" }}
-            >
-              {pages.home.howItWorksInFull}
-            </Link>
+            <div className="btn-row">
+              <WaitlistCta />
+              <Link
+                href={localePath(lang, "/how-it-works")}
+                className="btn btn--ghost"
+              >
+                {pages.home.howItWorksInFull}
+              </Link>
+            </div>
           </div>
         </Split>
       </Section>
@@ -106,7 +113,8 @@ export default async function HomePage() {
         <div style={{ marginTop: "var(--s5)" }}>
           <AudienceCards items={audiences} />
         </div>
-        <div style={{ marginTop: "var(--s5)" }}>
+        <div className="btn-row" style={{ marginTop: "var(--s5)" }}>
+          <WaitlistCta />
           <Link href={localePath(lang, "/for-anyone")} className="btn btn--ghost">
             {pages.home.seeAllThree}
           </Link>
@@ -133,6 +141,10 @@ export default async function HomePage() {
                   {para}
                 </p>
               ))}
+            </div>
+
+            <div className="btn-row" style={{ marginTop: "var(--s6)" }}>
+              <WaitlistCta />
             </div>
           </Section>
         </>

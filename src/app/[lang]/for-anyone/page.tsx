@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Section } from "@/components/Section";
 import { Rule } from "@/components/Rule";
 import { CtaBand } from "@/components/CtaBand";
+import { WaitlistCta } from "@/components/WaitlistCta";
 import { Eyebrow, NumberedRows, PageHeader } from "@/components/UI";
 import { ConvergeViz, VIZ_HEIGHT } from "@/components/three/Viz";
 import { getContent, getLocale } from "@/lib/content";
@@ -27,6 +28,11 @@ export default async function ForAnyonePage() {
           eyebrow={p.eyebrow}
           title={p.title}
           lede={p.lede}
+          aside={
+            <div className="btn-row" style={{ marginTop: "var(--s5)" }}>
+              <WaitlistCta />
+            </div>
+          }
         />
       </Section>
 
@@ -57,6 +63,10 @@ export default async function ForAnyonePage() {
               detail: a.detail,
             }))}
           />
+        </div>
+
+        <div className="btn-row" style={{ marginTop: "var(--s6)" }}>
+          <WaitlistCta />
         </div>
       </Section>
 
