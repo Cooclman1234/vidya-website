@@ -15,6 +15,26 @@ npm run build      # production build
 npm run typecheck  # tsc --noEmit
 ```
 
+## The product (`product/`)
+
+This repository holds two separate Next.js apps:
+
+| Folder | What | Where it runs |
+| --- | --- | --- |
+| `/` | This landing site | `vidya.<domain>` (Cloudflare, `npm run deploy`) |
+| [`product/`](product/README.md) | The app people log in to: dashboard, folders, sessions, workstation, tutor | `app.vidya.<domain>`, its own deployment |
+
+They share nothing at build time: each has its own `package.json`, lockfile,
+`node_modules` and `tsconfig.json` (this one excludes `product/`). The landing
+site's **Log in** link goes to `NEXT_PUBLIC_APP_URL` (see `.env.example`); in
+development it points at the product's dev server.
+
+```bash
+npm run product:install   # once
+npm run product:dev       # http://localhost:3100
+npm run product:build
+```
+
 ## The design system
 
 Everything comes from the brand sheets (`Vidya Logo`, `Vidya Landing`,

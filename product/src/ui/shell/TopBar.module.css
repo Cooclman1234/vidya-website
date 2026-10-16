@@ -1,0 +1,103 @@
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+.full {
+  padding-inline: var(--s3);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  height: var(--bar-h);
+}
+
+.home:hover {
+  text-decoration: none;
+}
+
+.crumbs {
+  min-width: 0;
+  flex: 1;
+}
+
+.crumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.crumbs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Earlier crumbs give way first on a narrow screen; the current one keeps its room. */
+.crumbs li:not(:last-child) {
+  flex-shrink: 3;
+}
+
+.sep {
+  color: var(--ink-25);
+  font-weight: 700;
+}
+
+.crumb {
+  font-size: 13px;
+  line-height: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-70);
+}
+
+.crumbCurrent {
+  color: var(--ink);
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex: none;
+}
+
+.userName {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-70);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 800;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .userName {
+    display: none;
+  }
+
+  /* No room for the trail on a phone: only where you are. The logo is home. */
+  .crumbs li:not(:last-child) {
+    display: none;
+  }
+}

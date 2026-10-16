@@ -304,6 +304,7 @@ const nl: Content = {
     withVidya: "Met Vidya",
     joined: "Je staat op de lijst",
     languageLabel: "Taal",
+    logIn: "Inloggen",
   },
 
   pages: {

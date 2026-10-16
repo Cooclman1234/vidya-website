@@ -1,0 +1,375 @@
+/* The page viewer's look. It uses the app's tokens where they exist and
+   falls back to the same values, so it still looks right on its own. */
+
+/* --- one page ------------------------------------------------------------- */
+.surface {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+}
+
+.drawing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.surface[data-state="loading"] .drawing:empty {
+  background: linear-gradient(90deg, #fff 0%, var(--paper, #f3f2f2) 50%, #fff 100%) 0 0 / 200% 100%;
+  animation: shimmer 1.2s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.surfaceNote {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--danger, #b3261e);
+}
+
+/* --- the viewer --------------------------------------------------------------- */
+.viewer {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--paper-2, #e9e8e7);
+}
+
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.scroller:focus {
+  outline: none;
+}
+
+.scroller:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent, #1f3ce0);
+}
+
+.track {
+  position: relative;
+}
+
+.slot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  scroll-snap-align: center;
+}
+
+.page {
+  position: absolute;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--rule-light, rgba(32, 30, 29, 0.25));
+}
+
+.slot[data-role="open"] .page {
+  box-shadow: 0 0 0 1px var(--rule, rgba(32, 30, 29, 0.4));
+}
+
+/* The neighbours are there to be clicked; they step back until hovered. */
+.slot:not([data-role="open"]) .page {
+  cursor: pointer;
+}
+
+.slot:not([data-role="open"]) .surface {
+  opacity: 0.55;
+  transition: opacity 120ms;
+}
+
+.slot:not([data-role="open"]) .page:hover .surface {
+  opacity: 0.85;
+}
+
+/* --- the bar above each page ------------------------------------------------ */
+.pageHead {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px 0 10px;
+  background: var(--ink, #201e1d);
+  color: var(--paper, #f3f2f2);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pageHead[data-picked="true"] {
+  background: var(--accent, #1f3ce0);
+}
+
+.slot:not([data-role="open"]) .pageHead {
+  opacity: 0.7;
+}
+
+.pageHeadName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pick {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+/* A square box on the dark bar. */
+.pickBox {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 2px solid currentColor;
+  cursor: pointer;
+}
+
+.pickBox:checked {
+  background: var(--paper, #f3f2f2);
+  border-color: var(--paper, #f3f2f2);
+}
+
+.pickBox:checked::after {
+  content: "";
+  width: 7px;
+  height: 3px;
+  margin-top: -2px;
+  border-left: 2px solid var(--accent, #1f3ce0);
+  border-bottom: 2px solid var(--accent, #1f3ce0);
+  transform: rotate(-45deg);
+}
+
+.pickBox:focus-visible {
+  outline: 2px solid var(--paper, #f3f2f2);
+  outline-offset: 2px;
+}
+
+.number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--ink-25, rgba(32, 30, 29, 0.25));
+}
+
+.peekLabel {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 9px;
+  border: 0;
+  background: var(--ink, #201e1d);
+  color: var(--paper, #f3f2f2);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 14px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.slot[data-role="prev"] .peekLabel {
+  bottom: 10px;
+}
+
+.slot[data-role="next"] .peekLabel {
+  top: 10px;
+}
+
+.page:hover .peekLabel {
+  background: var(--accent, #1f3ce0);
+}
+
+/* --- the rail ------------------------------------------------------------------ */
+.rail {
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  right: 9px;
+  width: 6px;
+  background: var(--ink-12, rgba(32, 30, 29, 0.12));
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* A wider grip than the bar itself. */
+.rail::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+}
+
+.railThumb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  min-height: 18px;
+  background: var(--ink-45, rgba(32, 30, 29, 0.45));
+  transition: background 120ms;
+}
+
+.rail:hover .railThumb,
+.rail[data-dragging="true"] .railThumb {
+  background: var(--accent, #1f3ce0);
+}
+
+.railTip {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  padding: 4px 8px;
+  background: var(--ink, #201e1d);
+  color: var(--paper, #f3f2f2);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+}
+
+.rail:hover .railTip,
+.rail[data-dragging="true"] .railTip {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .rail {
+    width: 4px;
+  }
+}
+
+/* --- thumbnails -------------------------------------------------------------------- */
+.thumbs {
+  display: grid;
+  justify-content: space-between;
+  gap: 16px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.thumb {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.thumbPage {
+  display: block;
+  width: 100%;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--rule-light, rgba(32, 30, 29, 0.25));
+}
+
+.thumb:hover .thumbPage {
+  box-shadow: 0 0 0 2px var(--ink-45, rgba(32, 30, 29, 0.45));
+}
+
+.thumb[aria-current="page"] .thumbPage {
+  box-shadow: 0 0 0 3px var(--accent, #1f3ce0);
+}
+
+.thumbNumber {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-55, rgba(32, 30, 29, 0.55));
+}
+
+.thumb[aria-current="page"] .thumbNumber,
+.thumbItem:has(.thumb[aria-current="page"]) .thumbPick .thumbNumber {
+  color: var(--accent, #1f3ce0);
+}
+
+.thumbItem {
+  display: grid;
+  gap: 6px;
+}
+
+.thumbItem[data-picked="true"] .thumbPage {
+  box-shadow: 0 0 0 3px var(--ink, #201e1d);
+}
+
+.thumbPick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* The same square box as elsewhere, on paper. */
+.thumbPickBox {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  border: 2px solid var(--ink-55, rgba(32, 30, 29, 0.55));
+  cursor: pointer;
+}
+
+.thumbPickBox:checked {
+  background: var(--ink, #201e1d);
+  border-color: var(--ink, #201e1d);
+}
+
+.thumbPickBox:checked::after {
+  content: "";
+  width: 7px;
+  height: 3px;
+  margin-top: -2px;
+  border-left: 2px solid var(--paper, #f3f2f2);
+  border-bottom: 2px solid var(--paper, #f3f2f2);
+  transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface[data-state="loading"] .drawing:empty {
+    animation: none;
+  }
+}

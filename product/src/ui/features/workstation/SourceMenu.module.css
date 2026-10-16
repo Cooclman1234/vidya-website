@@ -1,0 +1,209 @@
+/* Slides in over the source half, from the menu button's side. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(32, 30, 29, 0.28);
+}
+
+.panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, 100%);
+  background: var(--paper);
+  border-right: var(--rule-w) solid var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: slide-in 140ms ease-out;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(-16px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px var(--s3);
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.head :global(.chip) {
+  flex: none;
+  padding: 3px 6px;
+  font-size: 10.5px;
+}
+
+.title {
+  min-width: 0;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.section {
+  display: grid;
+  gap: 10px;
+  padding: var(--s2) var(--s3) var(--s3);
+}
+
+.section + .section {
+  border-top: 1px solid var(--rule-light);
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+
+.count {
+  color: var(--ink-45);
+  font-weight: 700;
+}
+
+/* --- sources ---------------------------------------------------------------- */
+.sources {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--rule-light);
+}
+
+.source:first-child {
+  border-top: 1px solid var(--rule-light);
+}
+
+.source[data-current="true"] {
+  background: var(--accent-100);
+}
+
+.source[data-current="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+}
+
+.pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0 10px 12px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.source:hover:not([data-current="true"]) {
+  background: var(--paper-2);
+}
+
+.pickText {
+  display: grid;
+  min-width: 0;
+}
+
+.pickTitle {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 19px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source[data-out="true"] .pickTitle {
+  color: var(--ink-55);
+}
+
+.pickDetail {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-45);
+}
+
+.inChat {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-70);
+  cursor: pointer;
+}
+
+/* Same square box as the bar's "Use in chat". */
+.check {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid var(--ink-55);
+  cursor: pointer;
+}
+
+.check:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.check:checked::after {
+  content: "";
+  width: 7px;
+  height: 3px;
+  margin-top: -2px;
+  border-left: 2px solid var(--paper);
+  border-bottom: 2px solid var(--paper);
+  transform: rotate(-45deg);
+}
+
+/* --- pages ------------------------------------------------------------------- */
+.pagesSection {
+  flex: 1;
+}

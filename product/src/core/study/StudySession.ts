@@ -1,0 +1,117 @@
+import { ValidationError, createId, requireText, type Codec, type Id, type Identifiable } from "../shared/types";
+import type { Registry } from "../shared/Registry";
+import { RENAMED_MODES, type SessionKind, type SessionMode } from "./SessionKind";
+
+export const SESSION_TITLE_MAX = 120;
+
+/**
+ * One study session inside a course folder: a lesson or a tutorial, based on
+ * a chosen subset of the folder's sources and run in one of its kind's modes.
+ *
+ * (Not to be confused with core/session/Session, which is the signed-in user.)
+ */
+export class StudySession implements Identifiable {
+  private constructor(
+    readonly id: Id,
+    readonly folderId: Id,
+    readonly title: string,
+    readonly kind: SessionKind,
+    readonly mode: SessionMode,
+    readonly sourceIds: readonly Id[],
+    readonly createdAt: Date,
+  ) {}
+
+  static create(input: {
+    folderId: Id;
+    title: string;
+    kind: SessionKind;
+    mode: SessionMode;
+    sourceIds: readonly Id[];
+  }): StudySession {
+    const sourceIds = [...new Set(input.sourceIds)];
+    if (sourceIds.length === 0) {
+      throw new ValidationError("Choose at least one source for the session.");
+    }
+    if (!input.kind.modes.has(input.mode.id)) {
+      throw new ValidationError(`A ${input.kind.label.toLowerCase()} can’t be run as “${input.mode.label}”.`);
+    }
+    return new StudySession(
+      createId("ses"),
+      input.folderId,
+      requireText(input.title, "Title", SESSION_TITLE_MAX),
+      input.kind,
+      input.mode,
+      sourceIds,
+      new Date(),
+    );
+  }
+
+  static restore(p: {
+    id: Id;
+    folderId: Id;
+    title: string;
+    kind: SessionKind;
+    mode: SessionMode;
+    sourceIds: readonly Id[];
+    createdAt: Date;
+  }): StudySession {
+    return new StudySession(p.id, p.folderId, p.title, p.kind, p.mode, p.sourceIds, p.createdAt);
+  }
+
+  /** A copy without a source that was removed from the folder. */
+  withoutSource(sourceId: Id): StudySession {
+    return new StudySession(
+      this.id,
+      this.folderId,
+      this.title,
+      this.kind,
+      this.mode,
+      this.sourceIds.filter((id) => id !== sourceId),
+      this.createdAt,
+    );
+  }
+
+  /** "Lesson · Recap", or just "Tutorial" when the kind has one mode. */
+  get label(): string {
+    return this.kind.modes.all().length > 1 ? `${this.kind.label} · ${this.mode.shortLabel}` : this.kind.label;
+  }
+}
+
+export interface StudySessionSnapshot {
+  id: Id;
+  folderId: Id;
+  title: string;
+  kind: string;
+  mode: string;
+  sourceIds: Id[];
+  createdAt: string;
+}
+
+export class StudySessionCodec implements Codec<StudySession, StudySessionSnapshot> {
+  constructor(private readonly kinds: Registry<SessionKind>) {}
+
+  encode(s: StudySession): StudySessionSnapshot {
+    return {
+      id: s.id,
+      folderId: s.folderId,
+      title: s.title,
+      kind: s.kind.id,
+      mode: s.mode.id,
+      sourceIds: [...s.sourceIds],
+      createdAt: s.createdAt.toISOString(),
+    };
+  }
+
+  decode(s: StudySessionSnapshot): StudySession {
+    const kind = this.kinds.get(s.kind);
+    return StudySession.restore({
+      id: s.id,
+      folderId: s.folderId,
+      title: s.title,
+      kind,
+      mode: kind.modes.get(RENAMED_MODES[s.mode] ?? s.mode),
+      sourceIds: s.sourceIds,
+      createdAt: new Date(s.createdAt),
+    });
+  }
+}

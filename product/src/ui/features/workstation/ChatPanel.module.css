@@ -1,0 +1,356 @@
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.chat[hidden] {
+  display: none;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.thread {
+  display: grid;
+  gap: var(--s3);
+  max-width: 780px;
+  margin: 0 auto;
+  padding: var(--s4) var(--s3);
+}
+
+.message {
+  display: grid;
+  gap: 8px;
+  padding: 14px var(--s3) 16px;
+  border-left: 3px solid var(--rule);
+}
+
+.tutor {
+  border-left-color: var(--accent);
+  background: #fff;
+}
+
+.learner {
+  margin-left: clamp(0px, 4vw, 56px);
+  background: var(--paper-2);
+  border-left-color: var(--ink);
+}
+
+.meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.who {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tutor .who {
+  color: var(--accent);
+}
+
+.time {
+  font-size: 12px;
+  color: var(--ink-45);
+}
+
+.text {
+  font-size: 15.5px;
+  line-height: 26px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.thinking {
+  display: inline-flex;
+  gap: 4px;
+  height: 26px;
+  align-items: center;
+}
+
+.thinking span {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  animation: blink 900ms ease-in-out infinite;
+}
+
+.thinking span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.thinking span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* --- composer ------------------------------------------------------------- */
+.composer {
+  flex: none;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: var(--s2) var(--s3) var(--s3);
+}
+
+.contextRow {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.contextLabel {
+  flex: none;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--ink-55);
+}
+
+.contextList {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink-70);
+}
+
+.contextNone {
+  color: var(--danger);
+}
+
+/* The page open on the left, which goes with the question. */
+.looking {
+  flex: none;
+  max-width: 45%;
+  margin-left: auto;
+  padding: 0 6px;
+  background: var(--accent-100);
+  color: var(--accent-700);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A page mark: the page a question was asked on, or a part of an answer is
+   about. Opens it again. */
+.meta .mark {
+  margin-left: auto;
+}
+
+.mark {
+  min-width: 0;
+  padding: 1px 6px;
+  border: 1px solid var(--rule-light);
+  background: var(--paper);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--ink-70);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mark:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* On a question: the pages the learner ticked. */
+.pointed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.pointedLabel {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+
+/* --- pages ticked for the next question ------------------------------------- */
+.attachedRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.attachedList {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.attachedChip {
+  flex: none;
+  display: inline-flex;
+  align-items: stretch;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.attachedOpen {
+  padding: 3px 4px 3px 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.attachedRemove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.attachedOpen:hover,
+.attachedRemove:hover {
+  background: var(--accent);
+}
+
+.box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 8px 8px 14px;
+  background: #fff;
+  border: var(--rule-w) solid var(--ink);
+}
+
+.box:focus-within {
+  border-color: var(--accent);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  resize: none;
+  border: 0;
+  padding: 7px 0;
+  background: transparent;
+  font-size: 15.5px;
+  line-height: 24px;
+  max-height: 200px;
+}
+
+.input:focus {
+  outline: none;
+}
+
+.send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  background: var(--accent);
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.send:hover:not(:disabled) {
+  background: var(--accent-700);
+}
+
+.send:disabled {
+  background: var(--ink-25);
+  cursor: not-allowed;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.hint {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ink-45);
+}
+
+/* Which model answers. */
+.model {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.modelLabel {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+
+.modelSelect {
+  max-width: 170px;
+  padding: 3px 6px;
+  border: 1px solid var(--rule-light);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modelSelect:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.modelSelect:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

@@ -363,6 +363,7 @@ const de: Content = {
     withVidya: "Mit Vidya",
     joined: "Du stehst auf der Liste",
     languageLabel: "Sprache",
+    logIn: "Anmelden",
   },
 
   pages: {

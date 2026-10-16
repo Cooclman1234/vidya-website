@@ -1,0 +1,65 @@
+/* The tab strip both halves of the workstation use: sources on the left, chats on the right. */
+/* The bottom rule is an inset shadow, not a border, so the open tab can paint
+   over it while the strip still scrolls sideways without a vertical scrollbar. */
+.tabs {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--paper-2);
+  box-shadow: inset 0 calc(-1 * var(--rule-w)) 0 var(--rule);
+  scrollbar-width: thin;
+}
+
+.tab {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  max-width: 240px;
+  border-right: 1px solid var(--rule-light);
+  color: var(--ink-70);
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+/* The open tab joins the pane below it: paper, with the accent along its top. */
+.tabActive {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.tabActive::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--accent);
+}
+
+/* A source left out of the chats' context. */
+.tabOut .tabLabel {
+  opacity: 0.5;
+}
+
+.tabButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tabLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

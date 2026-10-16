@@ -1,0 +1,109 @@
+.sources {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.sourcesHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.legend {
+  float: left;
+  padding: 0;
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.sourceList {
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+}
+
+.sourceList li + li {
+  border-top: 1px solid var(--rule-light);
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.source:hover {
+  background: var(--paper-2);
+}
+
+.sourceOn,
+.sourceOn:hover {
+  background: var(--accent-100);
+}
+
+/* A square box in the accent — the native control, restyled. */
+.check {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid var(--ink-70);
+  background: transparent;
+  cursor: pointer;
+}
+
+.check:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.check:checked::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  margin-top: -2px;
+  border-left: 2px solid var(--paper);
+  border-bottom: 2px solid var(--paper);
+  transform: rotate(-45deg);
+}
+
+.sourceIcon {
+  color: var(--ink-55);
+}
+
+.sourceTitle {
+  min-width: 0;
+  flex: 1;
+  font-weight: 700;
+  font-size: 14.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sourceDetail {
+  flex: none;
+  font-size: 12.5px;
+  color: var(--ink-55);
+}
+
+.summary {
+  margin-right: auto;
+  font-size: 13px;
+  color: var(--ink-55);
+}
+
+@media (max-width: 520px) {
+  .sourceDetail {
+    display: none;
+  }
+}

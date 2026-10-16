@@ -1,0 +1,124 @@
+/* The workstation fills the window like an editor: bar, two halves, status line. */
+.screen {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Left: the session's sources. Right: its chats. Split down the middle. */
+.body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.chats {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.pane {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* --- narrow: one half at a time ------------------------------------------- */
+.switcher {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .halfHidden {
+    display: none;
+  }
+
+  .switcher {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: var(--rule-w) solid var(--rule);
+  }
+
+  .switch {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px;
+    border: 0;
+    background: var(--paper-2);
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink-70);
+    cursor: pointer;
+  }
+
+  .switch + .switch {
+    border-left: 1px solid var(--rule-light);
+  }
+
+  .switch[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--paper);
+  }
+}
+
+/* --- status bar ----------------------------------------------------------- */
+.status {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  height: 30px;
+  padding-inline: var(--s3);
+  background: var(--ink);
+  color: rgba(243, 242, 242, 0.8);
+  font-size: 12px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.statusItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusRight {
+  margin-left: auto;
+}
+
+.statusMark {
+  width: 8px;
+  height: 8px;
+  background: var(--paper);
+}
+
+.statusMark[data-leads="true"] {
+  background: var(--accent-300);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  background: rgba(243, 242, 242, 0.35);
+}
+
+.dot[data-on="true"] {
+  background: var(--accent-300);
+}
+
+@media (max-width: 560px) {
+  .status .statusItem:nth-child(2) {
+    display: none;
+  }
+}

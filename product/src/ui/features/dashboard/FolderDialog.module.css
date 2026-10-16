@@ -1,0 +1,20 @@
+/* Shown in place of creating a folder whose kind is still in beta. */
+.beta {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  padding: var(--s3);
+  background: var(--paper-2);
+  border-left: 3px solid var(--ink);
+}
+
+.beta p {
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--ink-70);
+}
+
+.beta strong {
+  font-weight: 800;
+  color: var(--ink);
+}

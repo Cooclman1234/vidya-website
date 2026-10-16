@@ -1,0 +1,171 @@
+.viewer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--paper);
+  border-right: var(--rule-w) solid var(--rule);
+}
+
+.empty {
+  padding: var(--s3);
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--ink-55);
+}
+
+/* --- the bar: menu, where you are, use in chat ------------------------------------ */
+.bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  height: 46px;
+  padding-right: var(--s3);
+  background: var(--paper);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+.menuButton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 46px;
+  border: 0;
+  border-right: 1px solid var(--rule-light);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.menuButton:hover {
+  background: var(--paper-2);
+}
+
+.menuButton[aria-expanded="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.where {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-70);
+}
+
+.sourceTitle {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.detail {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pageOf {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-55);
+}
+
+.context {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 420px) {
+  .contextLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* A square box in the accent — the native control, restyled. */
+.check {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  border: 2px solid var(--ink-55);
+  cursor: pointer;
+}
+
+.check:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.check:checked::after {
+  content: "";
+  width: 7px;
+  height: 3px;
+  margin-top: -2px;
+  border-left: 2px solid var(--paper);
+  border-bottom: 2px solid var(--paper);
+  transform: rotate(-45deg);
+}
+
+/* --- the stage: the open source ------------------------------------------------- */
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--paper-2);
+}
+
+.message {
+  padding: var(--s3);
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--ink-70);
+}
+
+/* Sources without pages: their preview, scrolled. */
+.preview {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: var(--s3);
+  background: var(--paper);
+}
+
+.preview:has(iframe) {
+  padding: 0;
+  overflow: hidden;
+}
+
+.preview iframe {
+  height: 100%;
+  min-height: 0;
+}

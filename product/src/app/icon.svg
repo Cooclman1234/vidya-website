@@ -1,0 +1,19 @@
+<!--
+  Tab favicon. Chrome renders this into a ~16px slot, which drives two choices
+  that differ from the mark used on the page:
+
+  · The mark is 40 of 64 (62%), not 52 of 64 (81%). At 81% the bottom bar ran
+    almost edge to edge and the glyph filled its whole slot, which is what made
+    it read as oversized next to other tabs. 12px of quiet on all four sides
+    puts it back in line with how a favicon is normally spaced.
+
+  · The upper bars are solid depth-ramp tints rather than opacity on the one
+    accent. Blue at 0.28 over paper all but vanishes at 16px, so the mark lost
+    its top storey and read as two bars instead of three.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#f3f2f2"/>
+  <rect x="12" y="12" width="15" height="11" fill="#a3b2f7"/>
+  <rect x="12" y="26" width="28" height="11" fill="#5b73ef"/>
+  <rect x="12" y="40" width="40" height="11" fill="#1f3ce0"/>
+</svg>

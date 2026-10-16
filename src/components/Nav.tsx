@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
+import { LOG_IN_URL } from "@/lib/app";
 import type { Content } from "@/lib/content/en";
 import { localePath, type Locale } from "@/lib/locale";
 import { LanguageMenu } from "./LanguageMenu";
@@ -50,6 +51,12 @@ export function Nav({
               );
             })}
             <LanguageMenu lang={lang} label={ui.languageLabel} />
+            {/* The product is a separate app on its own subdomain, so a plain link. */}
+            {LOG_IN_URL && (
+              <a href={LOG_IN_URL} className={s.link}>
+                {ui.logIn}
+              </a>
+            )}
             <a href="#start" className="btn btn--primary">
               {ctaLabel}
             </a>
@@ -95,6 +102,12 @@ export function Nav({
                 </Link>
               );
             })}
+
+            {LOG_IN_URL && (
+              <a href={LOG_IN_URL} className={s.drawerLink}>
+                {ui.logIn}
+              </a>
+            )}
 
             <div className={s.drawerCta}>
               {/* An in-page anchor does not change the route, so the effect

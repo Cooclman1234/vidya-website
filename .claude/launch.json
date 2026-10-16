@@ -12,6 +12,12 @@
       "runtimeExecutable": "npx",
       "runtimeArgs": ["next", "start", "--port", "3210"],
       "port": 3210
+    },
+    {
+      "name": "vidya-product",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "product", "run", "dev"],
+      "port": 3100
     }
   ]
 }

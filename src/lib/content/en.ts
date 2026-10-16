@@ -382,6 +382,7 @@ const ui = {
   withVidya: "With Vidya",
   joined: "You're on the list",
   languageLabel: "Language",
+  logIn: "Log in",
 };
 
 /* -------------------------------------------------------------------------- */

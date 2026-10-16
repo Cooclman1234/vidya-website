@@ -1,0 +1,42 @@
+.block {
+  display: grid;
+  justify-items: start;
+  gap: var(--s2);
+  padding-block: var(--s7);
+}
+
+/* The Strata mark, breathing. */
+.bars {
+  display: grid;
+  gap: 3px;
+  width: 26px;
+}
+
+.bars span {
+  height: 6px;
+  background: var(--accent);
+  animation: pulse 1100ms ease-in-out infinite;
+}
+
+.bars span:nth-child(1) {
+  width: 40%;
+  opacity: 0.28;
+}
+
+.bars span:nth-child(2) {
+  width: 70%;
+  opacity: 0.55;
+  animation-delay: 120ms;
+}
+
+.bars span:nth-child(3) {
+  width: 100%;
+  animation-delay: 240ms;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scaleX(0.6);
+    transform-origin: left;
+  }
+}
