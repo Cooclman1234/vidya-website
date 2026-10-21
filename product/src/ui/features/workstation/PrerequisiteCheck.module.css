@@ -1,0 +1,289 @@
+.check {
+  display: grid;
+  gap: var(--s2);
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: var(--s3);
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.title {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 800;
+}
+
+.lead {
+  font-size: 14.5px;
+  line-height: 22px;
+  color: var(--ink-70);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.progress span[data-state] {
+  width: 22px;
+  height: 4px;
+  background: var(--ink-12);
+}
+
+.progress span[data-state="done"] {
+  background: var(--accent-300, var(--ink-45));
+}
+
+.progress span[data-state="now"] {
+  background: var(--ink);
+}
+
+.progress span[data-state="understood"] {
+  background: var(--accent);
+}
+
+.progress span[data-state="partly"] {
+  background: var(--ink-45);
+}
+
+.progress span[data-state="missing"] {
+  background: var(--danger);
+}
+
+.count {
+  margin-left: 8px;
+  font-size: 12.5px;
+  color: var(--ink-55);
+}
+
+.card {
+  display: grid;
+  gap: 10px;
+  padding: var(--s3);
+  border: var(--rule-w) solid var(--rule);
+  background: #fff;
+}
+
+.concept {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+
+.question {
+  font-size: 17px;
+  line-height: 26px;
+  font-weight: 700;
+}
+
+.answer {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: var(--rule-w) solid var(--rule);
+  background: var(--paper);
+  font: inherit;
+  font-size: 15px;
+  line-height: 23px;
+  resize: vertical;
+}
+
+.answer:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary {
+  justify-self: start;
+  border: 0;
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.primary:hover {
+  background: var(--accent-700);
+}
+
+.secondary {
+  border: var(--rule-w-hair) solid var(--rule);
+  background: transparent;
+  color: var(--ink);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.yours {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  background: var(--paper);
+  border-left: 3px solid var(--rule);
+}
+
+.label {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+
+.answerText {
+  font-size: 15px;
+  line-height: 23px;
+  white-space: pre-wrap;
+  color: var(--ink-80);
+}
+
+.feedback {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--accent-100);
+  border-left: 3px solid var(--accent);
+}
+
+.feedback[data-verdict="missing"] {
+  border-left-color: var(--danger);
+}
+
+.feedbackHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.verdict {
+  flex: none;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 800;
+  background: var(--ink-12);
+  color: var(--ink-70);
+}
+
+.feedback[data-verdict="understood"] .verdict {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.feedback[data-verdict="missing"] .verdict {
+  background: var(--danger);
+  color: var(--paper);
+}
+
+.feedbackText {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--ink);
+  animation: appear 400ms ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--ink-55);
+}
+
+.where {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-55);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dots {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+}
+
+.dots span {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  animation: blink 1.1s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 0.18s;
+}
+
+.dots span:nth-child(3) {
+  animation-delay: 0.36s;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots span {
+    animation: none;
+  }
+}

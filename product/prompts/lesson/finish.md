@@ -1,0 +1,1 @@
+The student is through the last step of the route and wants to close the lesson. End it as described under "The end of the lesson": retell the whole story in a few short messages. Don't write a step marker.

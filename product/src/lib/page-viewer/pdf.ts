@@ -1,4 +1,7 @@
 import type { PDFDocumentLoadingTask, PDFPageProxy } from "pdfjs-dist";
+import { pdfLayouts, type PageLayout } from "./layout";
+import { pdfFeatures } from "./pdfFeatures";
+import { fitWithin, toJpeg, whiteCanvas } from "./snapshot";
 import { RenderAborted, type DocumentLoader, type PagedDocument, type PageSize } from "./types";
 
 /**
@@ -21,7 +24,7 @@ export const pdfLoader: DocumentLoader = {
     const pages = await Promise.all(
       Array.from({ length: pdf.numPages }, (_, i) => pdf.getPage(i + 1)),
     );
-    return new PdfDocument(task, pages);
+    return new PdfDocument(task, pages, pdfjs.OPS);
   },
 };
 
@@ -29,10 +32,12 @@ class PdfDocument implements PagedDocument {
   readonly unit;
   private readonly sizes: PageSize[];
   private readonly texts = new Map<number, Promise<string>>();
+  private looks?: Promise<PageLayout[]>;
 
   constructor(
     private readonly task: PDFDocumentLoadingTask,
     private readonly pages: PDFPageProxy[],
+    private readonly ops: (typeof import("pdfjs-dist"))["OPS"],
   ) {
     this.sizes = pages.map((page) => {
       const { width, height } = page.getViewport({ scale: 1 });
@@ -77,6 +82,22 @@ class PdfDocument implements PagedDocument {
     }
     if (signal.aborted) throw new RenderAborted();
     target.replaceChildren(canvas);
+  }
+
+  async image(index: number, maxEdge: number): Promise<Blob | null> {
+    const page = this.pages[index];
+    const { width } = fitWithin(this.sizes[index], maxEdge);
+    const viewport = page.getViewport({ scale: width / this.sizes[index].width });
+    const context = whiteCanvas(Math.floor(viewport.width), Math.floor(viewport.height));
+    // Drawn for print: on screen, pdf.js waits for an animation frame between steps, which
+    // crawls while the tab is in the background; off-screen pictures don't need to.
+    await page.render({ canvas: context.canvas, viewport, intent: "print" }).promise;
+    return toJpeg(context.canvas);
+  }
+
+  layouts(): Promise<PageLayout[]> {
+    this.looks ??= Promise.all(this.pages.map((page) => pdfFeatures(page, this.ops))).then(pdfLayouts);
+    return this.looks;
   }
 
   text(index: number): Promise<string> {

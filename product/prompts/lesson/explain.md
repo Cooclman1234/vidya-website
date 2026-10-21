@@ -1,0 +1,1 @@
+The student read step {{step_number}} of {{step_count}}, “{{step_title}}”, on their own and pressed Explain: they want it explained. Teach it as described under "Teaching a step": begin by connecting it to what came before, and end with its check-in. They have the slide in front of them already, so don't read it back to them.

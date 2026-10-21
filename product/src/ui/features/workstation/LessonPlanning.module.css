@@ -1,0 +1,330 @@
+/* --- planning screen -------------------------------------------------------- */
+.planning {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: 55vh;
+  padding: var(--s4) var(--s3);
+  text-align: center;
+  animation: rise 240ms ease-out;
+}
+
+.mark {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 10px;
+}
+
+.stratum {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: build 2.4s ease-in-out infinite;
+}
+
+.stratum:nth-child(2) {
+  opacity: 0.55;
+  animation-delay: 0.25s;
+}
+
+.stratum:nth-child(3) {
+  opacity: 0.28;
+  animation-delay: 0.5s;
+}
+
+@keyframes build {
+  0% {
+    transform: scaleX(0);
+  }
+  35%,
+  80% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stratum {
+    animation: none;
+  }
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.title {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 800;
+}
+
+.stage {
+  min-height: 22px;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--ink-70);
+  animation: fade 400ms ease-out;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.error {
+  font-size: 15px;
+  line-height: 24px;
+  color: var(--danger);
+}
+
+.primary {
+  justify-self: center;
+  padding: 9px 16px;
+  border: 0;
+  background: var(--accent);
+  color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary:hover {
+  background: var(--accent-700);
+}
+
+.primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* --- the route --------------------------------------------------------------- */
+.route {
+  flex: none;
+  border-bottom: var(--rule-w-hair) solid var(--rule-light);
+  background: var(--paper);
+}
+
+.routeBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 9px var(--s3);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.routeLabel {
+  flex: none;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-55);
+}
+
+.routeMeter {
+  flex: none;
+  width: 64px;
+  height: 4px;
+  background: var(--ink-12);
+}
+
+.routeMeter span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 300ms ease;
+}
+
+.routeNow {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.routeToggle {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.routeBar:hover .routeToggle {
+  text-decoration: underline;
+}
+
+.routeBody {
+  display: grid;
+  gap: var(--s2);
+  max-width: 780px;
+  max-height: 46vh;
+  margin: 0 auto;
+  padding: 0 var(--s3) var(--s3);
+  overflow-y: auto;
+}
+
+.destination {
+  font-size: 14.5px;
+  line-height: 22px;
+  font-weight: 700;
+}
+
+.orderNote {
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--ink-70);
+}
+
+.steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--rule-w-hair) solid var(--rule-light);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: start;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: var(--rule-w-hair) solid var(--rule-light);
+}
+
+.stepNumber {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: var(--rule-w-hair) solid var(--rule);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.step[data-state="done"] .stepNumber {
+  background: var(--ink-12);
+  border-color: transparent;
+  color: var(--ink-55);
+}
+
+.step[data-state="now"] .stepNumber {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+
+.stepText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.stepBuild {
+  font-size: 12px;
+  line-height: 17px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.stepTitle {
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 700;
+}
+
+.step[data-state="done"] .stepTitle {
+  color: var(--ink-55);
+}
+
+.stepWhy {
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--ink-55);
+}
+
+.stepSlide {
+  padding: 1px 6px;
+  border: 1px solid var(--rule-light);
+  background: var(--paper);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--ink-70);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stepSlide:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.replan {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-55);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.replan:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.replan:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@keyframes pulse {
+  50% {
+    transform: scaleY(0.35);
+    opacity: 0.5;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planning,
+  .bars span {
+    animation: none;
+  }
+}

@@ -2,9 +2,15 @@
  * What the browser sends the tutor route, and what the route streams back.
  * Shared by both sides; plain data only, so it survives JSON.
  *
- * The browser sends the sources' text because the files live in the
- * browser (IndexedDB), not on the server.
+ * The browser sends the sources' text, and pictures of their pages, because
+ * the files live in the browser (IndexedDB), not on the server.
  */
+
+/**
+ * A picture of a page: a JPEG uploaded once through POST /api/tutor/images
+ * (`fileId`), or, when that isn't possible, the JPEG itself (base64).
+ */
+export type WireImage = { fileId: string } | { data: string };
 
 export interface WireSource {
   id: string;
@@ -15,6 +21,18 @@ export interface WireSource {
   unit?: string;
   /** For paged sources: each page's text, in order. */
   pages?: string[];
+  /**
+   * For paged sources: a picture of each page that needs one, in the same
+   * order; null for a page that is plain text (see page-viewer/layout.ts).
+   */
+  images?: (WireImage | null)[];
+  /** How many pages that need a picture were sent without one, to keep the request small. */
+  picturesLeftOut?: number;
+  /**
+   * For paged sources: runs of pages that build up one slide step by step
+   * (animation steps exported as pages), as [first, last], 1-based.
+   */
+  builds?: [number, number][];
   /** For sources without pages: their text, when it can be read. */
   text?: string;
   /** Set when part of the source was left out for length. */
@@ -36,6 +54,8 @@ export interface WireMessage {
   pointedAt?: string;
   /** For a part of an answer: the page it showed. */
   shows?: { sourceId: string; number: number; label: string };
+  /** In a lesson, for the part of an answer that started a step of the plan: that step (1-based). */
+  step?: number;
 }
 
 /** A page the learner attached to their question, with its text. */
@@ -46,6 +66,63 @@ export interface WireAttachment {
   number: number;
   count: number;
   text: string;
+}
+
+/** A step of a lesson's plan; its slide is page `number` of source `sourceId`. */
+export interface WireLessonStep {
+  title: string;
+  sourceId: string;
+  number: number;
+  purpose: string;
+  connection: string;
+  leadsTo: string;
+  pointAt: string;
+}
+
+/** A build among the slides: slides first to last of source `sourceId`, all about one aspect. */
+export interface WireLessonBuild {
+  sourceId: string;
+  first: number;
+  last: number;
+  about: string;
+  taught: "step by step" | "on its last slide";
+}
+
+/** Something the lecture builds on, and the question that checks it (see LessonPrerequisite). */
+export interface WirePrerequisite {
+  concept: string;
+  neededFor: string;
+  question: string;
+  /** Where the earlier material in the folder teaches it: page `number` of source `sourceId`. */
+  taughtIn: { sourceId: string; number: number } | null;
+  taughtWhere: string;
+  /** Once the student has answered and the answer has been judged. */
+  answer?: string;
+  result?: { verdict: "understood" | "partly" | "missing"; note: string; feedback?: string };
+}
+
+/** A lesson's plan as it travels: from the plan route to the browser, and back with each lesson turn. */
+export interface WireLessonPlan {
+  destination: string;
+  assumes: string;
+  orderNote: string;
+  story: string;
+  steps: WireLessonStep[];
+  skipped: { sourceId: string; number: number; reason: string }[];
+  /** Absent in plans made before builds were tracked. */
+  builds?: WireLessonBuild[];
+  /** Absent in plans made before prerequisites were tracked. */
+  prerequisites?: WirePrerequisite[];
+}
+
+/** Sent with a lesson turn: the plan, where the lesson is on it, and what this turn does. */
+export interface WireLesson {
+  plan: WireLessonPlan;
+  /** The step the student is on (0-based). */
+  position: number;
+  move: "explain" | "reply" | "finish";
+  /** For "explain": the steps (1-based) the student went through on their own since the last explanation. */
+  readAlone?: number[];
 }
 
 export interface TutorPayload {
@@ -70,13 +147,54 @@ export interface TutorPayload {
   attached: WireAttachment[];
   history: WireMessage[];
   question: string;
+  /** Only in a lesson the tutor leads. */
+  lesson?: WireLesson;
 }
+
+/** POST /api/tutor/plan: work out a lesson's plan from every source, whole. */
+export interface PlanPayload {
+  model?: string;
+  session: TutorPayload["session"];
+  sources: WireSource[];
+  /** The rest of the course folder, text only: what this lecture may build on. */
+  earlier?: WireSource[];
+}
+
+/** POST /api/tutor/check: judge the student's answers to prerequisite questions (the app sends one at a time). */
+export interface CheckPayload {
+  model?: string;
+  session: TutorPayload["session"];
+  prerequisites: WirePrerequisite[];
+  answers: string[];
+  /** The earlier pages the prerequisites point to, with their text, for reference. */
+  pages: { sourceId: string; title: string; number: number; text: string }[];
+}
+
+/** The check route's answer: one result per question, or what went wrong. */
+export type CheckResponse =
+  | { results: { verdict: "understood" | "partly" | "missing"; note: string; feedback: string }[] }
+  | { message: string };
+
+/** POST /api/tutor/images: multipart form, one `page` part (image/jpeg) per picture. */
+export interface ImagesResponse {
+  /** One file id per `page` part, in order. */
+  ids: string[];
+}
+
+/** One line of the plan route's response stream. */
+export type PlanStreamEvent =
+  /** The tutor's thinking so far grew by this much, for the learner to watch. */
+  | { type: "note"; text: string }
+  | { type: "plan"; plan: WireLessonPlan }
+  | { type: "error"; message: string };
 
 /** One line of the route's response stream (newline-delimited JSON). */
 export type TutorStreamEvent =
   | { type: "text"; text: string }
   /** A new part of the answer starts, about this page (1-based). */
   | { type: "part"; sourceId: string; number: number }
+  /** In a lesson: a new part starts, teaching this step of the plan (1-based). */
+  | { type: "step"; number: number }
   | { type: "done" }
   | { type: "error"; message: string };
 
@@ -86,3 +204,6 @@ export interface TutorModelsResponse {
 }
 
 export const TUTOR_ENDPOINT = "/api/tutor";
+export const PLAN_ENDPOINT = "/api/tutor/plan";
+export const IMAGES_ENDPOINT = "/api/tutor/images";
+export const CHECK_ENDPOINT = "/api/tutor/check";

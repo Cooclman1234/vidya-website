@@ -1,5 +1,6 @@
 import { ChatService } from "@/application/ChatService";
 import { FolderService } from "@/application/FolderService";
+import { LessonService } from "@/application/LessonService";
 import type { BlobStore, ChangeFeed } from "@/application/ports";
 import { SourceService } from "@/application/SourceService";
 import { StudySessionService } from "@/application/StudySessionService";
@@ -7,6 +8,7 @@ import { ChatMessageCodec } from "@/core/chat/ChatMessage";
 import { chatThreads } from "@/core/chat/ChatThread";
 import { FolderCodec } from "@/core/folder/Folder";
 import { folderKinds } from "@/core/folder/FolderKind";
+import { LessonPlanCodec } from "@/core/lesson/LessonPlan";
 import type { Session } from "@/core/session/Session";
 import { SourceCodec, sourceTypes } from "@/core/source/sourceTypes";
 import { sessionKinds } from "@/core/study/SessionKind";
@@ -34,6 +36,8 @@ export interface AppContainer {
   /** Lesson and tutorial sessions inside folders. */
   studySessions: StudySessionService;
   chat: ChatService;
+  /** "Teach me the lesson": the lesson's plan, and teaching it step by step. */
+  lessons: LessonService;
 }
 
 /**
@@ -58,6 +62,7 @@ export function createAppContainer(): AppContainer {
   );
   // v2: messages belong to a session and a thread (v1 belonged to a lesson).
   const messageRepo = new StoredChatMessageRepository("messages", store, new ChatMessageCodec(), feed, 2);
+  const planRepo = new StoredRepository("plans", store, new LessonPlanCodec(), feed);
 
   const tutor = new RemoteTutor(new SourceTextReader(blobs));
   const preferences = {
@@ -65,9 +70,10 @@ export function createAppContainer(): AppContainer {
     set: (key: string, value: string) => store.write(`pref:${key}`, value),
   };
   const chat = new ChatService(messageRepo, tutor, chatThreads, preferences);
+  const lessons = new LessonService(planRepo, tutor, chat);
   const sources = new SourceService(sourceRepo, sessionRepo, blobs);
-  const studySessions = new StudySessionService(sessionRepo, folderRepo, sources, chat, sessionKinds);
+  const studySessions = new StudySessionService(sessionRepo, folderRepo, sources, chat, lessons, sessionKinds);
   const folders = new FolderService(folderRepo, sources, studySessions, folderKinds);
 
-  return { session: new DemoSession(), feed, folders, sources, studySessions, chat };
+  return { session: new DemoSession(), feed, folders, sources, studySessions, chat, lessons };
 }

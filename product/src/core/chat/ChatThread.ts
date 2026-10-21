@@ -15,15 +15,16 @@ export interface ChatThread {
   label(session: StudySession): string;
   /** The composer's placeholder. */
   placeholder(session: StudySession): string;
-  /** The first message, written when the session starts. */
-  openingMessage(session: StudySession, sources: readonly Source[]): string;
+  /** The first message, written when the session starts; null for none. */
+  openingMessage(session: StudySession, sources: readonly Source[]): string | null;
 }
 
 /** The session itself: the lesson or tutorial, run in the session's mode. */
 export const MainThread: ChatThread = {
   id: "main",
   label: (session) => `${session.kind.label} chat`,
-  placeholder: (session) => (session.mode.tutorLeads ? "Ask, or say “go on”…" : "Ask about the sources…"),
+  placeholder: (session) =>
+    session.mode.tutorLeads ? "Ask about this slide, or anything before it…" : "Ask about the sources…",
   openingMessage: (session, sources) => session.mode.openingMessage(session, sources),
 };
 

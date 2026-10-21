@@ -24,7 +24,33 @@ export class ChatMessage implements Identifiable {
     readonly modelId: string | null,
     /** For a question: the pages the learner attached to point at. */
     readonly attached: readonly FocusMark[],
+    /** In a lesson: for the part of an answer that starts a step of the plan, that step (0-based). */
+    readonly step: number | null,
+    /**
+     * In a lesson the tutor leads: a part of an answer the learner hasn't been
+     * shown yet. The parts of an answer are shown one at a time ("Continue").
+     */
+    readonly held: boolean,
   ) {}
+
+  /** This message, shown to the learner. */
+  shown(): ChatMessage {
+    if (!this.held) return this;
+    return new ChatMessage(
+      this.id,
+      this.sessionId,
+      this.threadId,
+      this.role,
+      this.body,
+      this.contextSourceIds,
+      this.createdAt,
+      this.focus,
+      this.modelId,
+      this.attached,
+      this.step,
+      false,
+    );
+  }
 
   static create(p: {
     sessionId: Id;
@@ -35,6 +61,8 @@ export class ChatMessage implements Identifiable {
     focus?: FocusMark | null;
     modelId?: string | null;
     attached?: readonly FocusMark[];
+    step?: number | null;
+    held?: boolean;
     /** Defaults to now. Parts of one answer are a millisecond apart, to keep their order. */
     createdAt?: Date;
   }): ChatMessage {
@@ -49,6 +77,8 @@ export class ChatMessage implements Identifiable {
       p.focus ?? null,
       p.modelId ?? null,
       p.attached ?? [],
+      p.step ?? null,
+      p.held ?? false,
     );
   }
 
@@ -63,6 +93,8 @@ export class ChatMessage implements Identifiable {
     focus?: FocusMark | null;
     modelId?: string | null;
     attached?: readonly FocusMark[];
+    step?: number | null;
+    held?: boolean;
   }): ChatMessage {
     return new ChatMessage(
       p.id,
@@ -75,6 +107,8 @@ export class ChatMessage implements Identifiable {
       p.focus ?? null,
       p.modelId ?? null,
       p.attached ?? [],
+      p.step ?? null,
+      p.held ?? false,
     );
   }
 }
@@ -93,6 +127,10 @@ export interface ChatMessageSnapshot {
   modelId?: string | null;
   /** Absent on messages stored before pages could be attached. */
   attached?: FocusMark[];
+  /** Absent on messages stored before lessons had plans. */
+  step?: number | null;
+  /** Absent on messages stored before answers were shown a part at a time. */
+  held?: boolean;
 }
 
 export class ChatMessageCodec implements Codec<ChatMessage, ChatMessageSnapshot> {
@@ -108,6 +146,8 @@ export class ChatMessageCodec implements Codec<ChatMessage, ChatMessageSnapshot>
       focus: m.focus,
       modelId: m.modelId,
       attached: [...m.attached],
+      step: m.step,
+      held: m.held,
     };
   }
 

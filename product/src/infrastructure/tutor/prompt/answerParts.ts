@@ -5,11 +5,12 @@ import type { TutorStreamEvent } from "../wire";
  * about, on its own line: [[S1/4]] is page 4 of source S1 (prompts/tutor.md
  * tells it how). This turns the streamed text into `part` events at each
  * marker and `text` events between them, so the browser never sees a marker.
+ * In a lesson, [[STEP 3]] starts step 3 of the plan and becomes a `step` event.
  * Markers can arrive split across chunks; text that might be the start of
  * one is held back until it is clear.
  */
 
-const MARKER = /^\[\[\s*(S\d+)\s*\/\s*(\d+)\s*\]\]$/i;
+const MARKER = /^\[\[\s*(?:(S\d+)\s*\/\s*(\d+)|STEP\s*(\d+))\s*\]\]$/i;
 /** Longer than any real marker; an unclosed "[[" past this is just text. */
 const MAX_MARKER = 24;
 
@@ -24,7 +25,11 @@ export class AnswerParts {
   /** Right after a marker, the line break that ends it is dropped too. */
   private afterMarker = false;
 
-  constructor(private readonly sources: ReadonlyMap<string, MarkerSource>) {}
+  constructor(
+    private readonly sources: ReadonlyMap<string, MarkerSource>,
+    /** How many steps the lesson's plan has; 0 outside a lesson, where step markers are dropped. */
+    private readonly steps = 0,
+  ) {}
 
   push(text: string): TutorStreamEvent[] {
     this.pending += text;
@@ -54,6 +59,11 @@ export class AnswerParts {
       }
       this.pending = this.pending.slice(close + 2);
       this.afterMarker = true;
+      if (match[3]) {
+        const step = Number(match[3]);
+        if (step >= 1 && step <= this.steps) events.push({ type: "step", number: step });
+        continue;
+      }
       const source = this.sources.get(match[1].toUpperCase());
       const number = Number(match[2]);
       // A marker for a page that doesn't exist is dropped, not shown.

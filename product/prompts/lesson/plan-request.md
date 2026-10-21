@@ -1,0 +1,1 @@
+Plan the lesson “{{session_title}}” now. Go through every slide in <sources>, work out the red thread and the route as described, and what it builds on from <earlier_material>; check the plan, and write it.

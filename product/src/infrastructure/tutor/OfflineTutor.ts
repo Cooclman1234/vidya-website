@@ -1,5 +1,6 @@
 import { describeLocation } from "@/core/chat/SourceFocus";
-import type { Tutor, TutorAnswerPart, TutorModel, TutorRequest } from "@/core/chat/Tutor";
+import type { PrerequisiteResult } from "@/core/lesson/LessonPlan";
+import { TutorError, type LessonPlanDraft, type Tutor, type TutorAnswerPart, type TutorModel, type TutorRequest } from "@/core/chat/Tutor";
 
 /**
  * Stands in for the Claude tutor when there is no API to call (tests, demos). It says plainly that
@@ -17,6 +18,16 @@ export class OfflineTutor implements Tutor {
 
   async respond(request: TutorRequest): Promise<TutorAnswerPart[]> {
     return [{ text: await this.answer(request), shows: null }];
+  }
+
+  async plan(): Promise<LessonPlanDraft> {
+    await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+    throw new TutorError("The tutor isn’t connected yet, so it can’t plan the lesson.");
+  }
+
+  async checkAnswer(): Promise<PrerequisiteResult> {
+    await new Promise((resolve) => setTimeout(resolve, this.delayMs));
+    throw new TutorError("The tutor isn’t connected yet, so it can’t check the answers.");
   }
 
   private async answer({ sources, focus }: TutorRequest): Promise<string> {

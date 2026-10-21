@@ -1,7 +1,7 @@
 import { AnswerParts } from "@/infrastructure/tutor/prompt/answerParts";
 import { composePrompt, PromptFileMissing, type TutorPrompt } from "@/infrastructure/tutor/prompt/composePrompt";
 import { availableModels, catalogue, tutorProviders } from "@/infrastructure/tutor/providers";
-import type { TutorModelsResponse, TutorPayload, TutorStreamEvent } from "@/infrastructure/tutor/wire";
+import type { TutorModelsResponse, TutorPayload, TutorStreamEvent, WireLesson } from "@/infrastructure/tutor/wire";
 
 /**
  * GET  /api/tutor — every model, the default first, each marked available
@@ -16,7 +16,9 @@ import type { TutorModelsResponse, TutorPayload, TutorStreamEvent } from "@/infr
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_BODY_CHARS = 4_000_000;
+// Pictures of pages are usually sent as file ids (see /api/tutor/images); when
+// they come inline, a request can carry tens of megabytes. Claude takes 32 MB.
+const MAX_BODY_CHARS = 30_000_000;
 const MAX_QUESTION_CHARS = 20_000;
 
 export function GET() {
@@ -63,12 +65,12 @@ export async function POST(request: Request) {
   const provider = tutorProviders[model.provider];
 
   const encoder = new TextEncoder();
-  const parts = new AnswerParts(prompt.keys);
+  const parts = new AnswerParts(prompt.keys, prompt.steps);
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
       const send = (event: TutorStreamEvent) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
       for await (const event of provider.stream(model, prompt, request.signal)) {
-        // The model's page markers become `part` events; see answerParts.ts.
+        // The model's page and step markers become `part` and `step` events; see answerParts.ts.
         if (event.type === "text") parts.push(event.text).forEach(send);
         else if (event.type === "done") [...parts.flush(), event].forEach(send);
         else send(event);
@@ -104,7 +106,19 @@ function parse(value: unknown): TutorPayload {
     p.attached.every((a) => typeof a?.sourceId === "string" && typeof a?.text === "string" && Number.isInteger(a?.number)) &&
     p.sources.every((s) => typeof s?.id === "string" && typeof s?.title === "string") &&
     Array.isArray(p.history) &&
-    p.history.every((m) => (m?.role === "tutor" || m?.role === "learner") && typeof m.body === "string");
+    p.history.every((m) => (m?.role === "tutor" || m?.role === "learner") && typeof m.body === "string") &&
+    (p.lesson === undefined || validLesson(p.lesson));
   if (!ok) throw new Error("Malformed tutor payload");
   return p;
+}
+
+function validLesson(l: WireLesson): boolean {
+  return (
+    (l.move === "explain" || l.move === "reply" || l.move === "finish") &&
+    Number.isInteger(l.position) &&
+    Array.isArray(l.plan?.steps) &&
+    l.plan.steps.length > 0 &&
+    l.plan.steps.every((s) => typeof s?.sourceId === "string" && Number.isInteger(s?.number) && typeof s?.title === "string") &&
+    Array.isArray(l.plan.skipped)
+  );
 }

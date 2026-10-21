@@ -16,8 +16,8 @@ export interface SessionMode {
   readonly summary: string;
   /** True when the tutor drives the session; false when the learner does. */
   readonly tutorLeads: boolean;
-  /** The first message in a new session's main chat. */
-  openingMessage(session: StudySession, sources: readonly Source[]): string;
+  /** The first message in a new session's main chat; null for none. */
+  openingMessage(session: StudySession, sources: readonly Source[]): string | null;
 }
 
 /**
@@ -36,12 +36,6 @@ export interface SessionKind {
   /** Shown in the title field, e.g. "Lecture 4 — Eigenvalues". */
   readonly titleExample: string;
   readonly modes: Registry<SessionMode>;
-}
-
-function listTitles(sources: readonly Source[]): string {
-  const titles = sources.map((s) => `“${s.title}”`);
-  if (titles.length <= 1) return titles.join("");
-  return `${titles.slice(0, -1).join(", ")} and ${titles[titles.length - 1]}`;
 }
 
 const sourceCount = (n: number) => `${n} ${n === 1 ? "source" : "sources"}`;
@@ -66,10 +60,8 @@ export const TeachMode: SessionMode = {
   shortLabel: "Teach me",
   summary: "Vidya teaches you the lesson from its sources, as one connected story from the ground up.",
   tutorLeads: true,
-  openingMessage: (session, sources) =>
-    `I will teach you “${session.title}” from ${listTitles(
-      sources,
-    )}, as one connected story: starting from what the material assumes you already know, and showing how each part leads to the next. Ask me to slow down, go deeper, or skip ahead at any point.`,
+  // The lesson opens on its planning screen, not with a message.
+  openingMessage: () => null,
 };
 
 /** Mode ids that were renamed, so sessions stored under the old id still open. */

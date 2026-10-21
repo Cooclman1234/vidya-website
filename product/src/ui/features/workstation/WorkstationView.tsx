@@ -75,6 +75,19 @@ export function WorkstationView({ folderId, sessionId }: { folderId: Id; session
     [folderId, sessionId],
   );
 
+  // In a lesson, while the student goes through their check's answers: the earlier lectures
+  // the questions point to, so their slides can be shown. They go once the lesson begins.
+  const reference = useLiveQuery(
+    ["plans", "sources"],
+    async ({ lessons, sources }) => {
+      const plan = await lessons.plan(sessionId);
+      if (!plan?.check.results || plan.check.done) return [];
+      const ids = new Set(plan.prerequisites.flatMap((item) => (item.taughtIn ? [item.taughtIn.sourceId] : [])));
+      return ids.size ? sources.many([...ids]) : [];
+    },
+    [sessionId],
+  );
+
   const data = query.data;
   const context = useMemo(
     () => data?.sources.filter((src) => !excluded.has(src.id)) ?? [],
@@ -105,6 +118,13 @@ export function WorkstationView({ folderId, sessionId }: { folderId: Id; session
   }
 
   const { folder, session, sources } = data;
+  // Earlier lectures are shown, never used in the chats: they are "out" of the chat in the viewer.
+  const earlier = (reference.data ?? []).filter((src) => !sources.some((x) => x.id === src.id));
+  const shown = earlier.length ? [...sources, ...earlier] : sources;
+  const out = earlier.length ? new Set([...excluded, ...earlier.map((x) => x.id)]) : excluded;
+  const toggleShown = (id: Id) => {
+    if (!earlier.some((x) => x.id === id)) toggleContext(id);
+  };
 
   return (
     <div className={s.screen}>
@@ -135,13 +155,13 @@ export function WorkstationView({ folderId, sessionId }: { folderId: Id; session
       <div className={s.body}>
         <SourceViewer
           session={session}
-          sources={sources}
+          sources={shown}
           activeId={activeSource}
           onSelect={setActiveSource}
           pages={pages}
           onPageChange={turnPage}
-          excluded={excluded}
-          onToggleContext={toggleContext}
+          excluded={out}
+          onToggleContext={toggleShown}
           onFocusChange={setFocus}
           attached={attached}
           onToggleAttached={toggleAttached}
@@ -185,6 +205,7 @@ export function WorkstationView({ folderId, sessionId }: { folderId: Id; session
                 onSent={clearAttached}
                 models={tutor.models}
                 model={tutor.model}
+                modelsReady={!tutor.loading}
                 onModelChange={tutor.choose}
                 active={thread.id === activeThread}
               />

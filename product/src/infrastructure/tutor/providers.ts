@@ -1,6 +1,6 @@
 import { anthropicProvider } from "./claude/anthropicProvider";
 import { DEFAULT_TUTOR_MODEL, TUTOR_MODELS, type TutorModelSpec } from "./models";
-import type { TutorPrompt } from "./prompt/composePrompt";
+import type { StructuredPrompt, TutorPrompt } from "./prompt/composePrompt";
 import type { TutorStreamEvent } from "./wire";
 
 /**
@@ -17,7 +17,28 @@ export interface TutorProvider {
    * the learner can read, after which any text so far is thrown away.
    */
   stream(model: TutorModelSpec, prompt: TutorPrompt, signal: AbortSignal): AsyncGenerator<TutorStreamEvent>;
+  /**
+   * Works out a lesson's plan: streams `note`s on its thinking, then one
+   * `result` with the plan as JSON text in `schema`; or ends with an `error`.
+   */
+  plan(
+    model: TutorModelSpec,
+    prompt: StructuredPrompt,
+    schema: Record<string, unknown>,
+    signal: AbortSignal,
+  ): AsyncGenerator<PlanEvent>;
+  /**
+   * Keeps a picture of a page with the provider for `seconds`, and returns
+   * the id prompts can use for it instead of sending the picture every turn.
+   * Providers without it get pictures inline.
+   */
+  uploadImage?(jpeg: Blob, seconds: number, signal: AbortSignal): Promise<string>;
 }
+
+export type PlanEvent =
+  | { type: "note"; text: string }
+  | { type: "result"; text: string }
+  | { type: "error"; message: string };
 
 export const tutorProviders: Readonly<Record<string, TutorProvider>> = {
   [anthropicProvider.id]: anthropicProvider,

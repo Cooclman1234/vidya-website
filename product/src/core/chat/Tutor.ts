@@ -1,3 +1,11 @@
+import type {
+  LessonBuild,
+  LessonPlan,
+  LessonPrerequisite,
+  LessonStep,
+  PrerequisiteResult,
+  SkippedPage,
+} from "../lesson/LessonPlan";
 import type { Source } from "../source/Source";
 import type { StudySession } from "../study/StudySession";
 import type { ChatMessage } from "./ChatMessage";
@@ -25,6 +33,56 @@ export interface TutorRequest {
    * this one"), with their sources. They may be from sources out of context.
    */
   attached: readonly { source: Source; location: SourceLocation }[];
+  /**
+   * In a lesson the tutor leads: the lesson's plan (its red thread) and what
+   * this turn does with it. Absent in every other chat.
+   */
+  lesson?: { plan: LessonPlan; move: LessonMove };
+}
+
+/**
+ * What a lesson turn does:
+ * - "explain": the student read the current slide and asked for it to be
+ *   explained;
+ * - "reply": the student wrote something; answer it, on the current step or,
+ *   when the gap is an earlier slide, by going back to it;
+ * - "finish": the student is through the last step; close the lesson.
+ */
+export type LessonMove = "explain" | "reply" | "finish";
+
+/** What the tutor needs to work out a lesson's plan: the session and every one of its sources, whole. */
+export interface LessonPlanRequest {
+  session: StudySession;
+  sources: readonly Source[];
+  /**
+   * The rest of the course folder (earlier lectures and other material),
+   * read for what this lecture builds on.
+   */
+  earlier: readonly Source[];
+  modelId?: string;
+}
+
+/** One of the student's answers to a plan's prerequisite questions, to be judged. */
+export interface PrerequisiteCheckRequest {
+  session: StudySession;
+  plan: LessonPlan;
+  /** Which question (0-based). */
+  index: number;
+  /** The folder's sources the prerequisites point to. */
+  earlier: readonly Source[];
+  modelId?: string;
+}
+
+/** A plan as the tutor works it out, before it is stored. */
+export interface LessonPlanDraft {
+  destination: string;
+  assumes: string;
+  orderNote: string;
+  story: string;
+  steps: LessonStep[];
+  skipped: SkippedPage[];
+  builds: LessonBuild[];
+  prerequisites: LessonPrerequisite[];
 }
 
 /**
@@ -35,6 +93,8 @@ export interface TutorAnswerPart {
   text: string;
   /** The page this part is about, if any. */
   shows: FocusMark | null;
+  /** In a lesson: set on the part that starts a step of the plan (0-based). */
+  step?: number;
 }
 
 /** One model the tutor can answer with, e.g. "Claude Opus 5.5". */
@@ -62,6 +122,14 @@ export interface Tutor {
    * with the parts so far as they arrive; the promise resolves with all of them.
    */
   respond(request: TutorRequest, onUpdate?: (soFar: readonly TutorAnswerPart[]) => void): Promise<TutorAnswerPart[]>;
+  /**
+   * Works out a lesson's red thread from every page of every source, before
+   * the lesson starts. `onProgress` gets short notes on what it is thinking
+   * about, for the learner to watch while it works.
+   */
+  plan(request: LessonPlanRequest, onProgress?: (note: string) => void): Promise<LessonPlanDraft>;
+  /** Judges one of the student's answers to the plan's prerequisite questions, with feedback. */
+  checkAnswer(request: PrerequisiteCheckRequest): Promise<PrerequisiteResult>;
 }
 
 /** A failure the learner should read as it is, e.g. "The tutor isn't set up yet". */

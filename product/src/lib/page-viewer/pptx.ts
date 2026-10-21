@@ -1,4 +1,6 @@
 import type JSZip from "jszip";
+import { builds, distinct, type PageLayout } from "./layout";
+import { fitWithin, toJpeg, whiteCanvas } from "./snapshot";
 import { RenderAborted, type DocumentLoader, type PagedDocument, type PageSize } from "./types";
 
 /**
@@ -127,6 +129,49 @@ class PptxDocument implements PagedDocument {
     await Promise.all(ctx.jobs);
     if (signal.aborted) throw new RenderAborted();
     target.replaceChildren(root);
+  }
+
+  /**
+   * The slide is HTML, so it is drawn through an SVG <foreignObject>, with its
+   * pictures inlined (an SVG image can't load anything). Browsers that taint
+   * the canvas for that (Safari) give null, and the chat gets the text only.
+   */
+  async image(index: number, maxEdge: number): Promise<Blob | null> {
+    const { width, height } = fitWithin(this.size, maxEdge);
+    const holder = document.createElement("div");
+    await this.render(index, holder, width, new AbortController().signal);
+    const root = holder.firstElementChild as HTMLElement | null;
+    if (!root) return null;
+
+    for (const img of Array.from(root.querySelectorAll("img"))) {
+      if (img.src.startsWith("blob:")) img.src = await dataUrl(img.src);
+    }
+    for (const el of [root, ...Array.from(root.querySelectorAll<HTMLElement>("[style*='blob:']"))]) {
+      const url = /url\("(blob:[^"]+)"\)/.exec(el.style.background)?.[1];
+      if (url) el.style.background = el.style.background.replace(url, await dataUrl(url));
+    }
+
+    const xhtml = new XMLSerializer().serializeToString(root);
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><foreignObject width="100%" height="100%">${xhtml}</foreignObject></svg>`;
+    const picture = new Image();
+    picture.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    try {
+      await picture.decode();
+    } catch {
+      return null;
+    }
+    const context = whiteCanvas(width, height);
+    context.drawImage(picture, 0, 0, width, height);
+    return toJpeg(context.canvas);
+  }
+
+  async layouts(): Promise<PageLayout[]> {
+    const slides: ReturnType<typeof slideLayout>[] = [];
+    for (let i = 0; i < this.slidePaths.length; i++) slides.push(slideLayout(await this.model(i), this.size));
+    return slides.map(({ title, said, ...layout }, i) => ({
+      ...layout,
+      continues: i > 0 && builds(slides[i - 1], { title, said }),
+    }));
   }
 
   text(index: number): Promise<string> {
@@ -876,6 +921,98 @@ function fromHsl(h: number, s: number, l: number): [number, number, number] {
   return [hue(h + 1 / 3), hue(h), hue(h - 1 / 3)];
 }
 
+// --- layout --------------------------------------------------------------------
+
+/**
+ * The strict rule of layout.ts, read from the slide's own shapes (the layout's
+ * and master's artwork is the template, and doesn't count): a slide is plain
+ * text only when it has a title and at most one body placeholder on the left,
+ * with nothing drawn, no free text boxes and no coloured or highlighted words.
+ */
+function slideLayout(model: SlideModel, size: PageSize): Omit<PageLayout, "continues"> & { title: string; said: string[] } {
+  const ctx: Ctx = {
+    scale: 1,
+    theme: model.theme,
+    clrMap: model.clrMap,
+    model,
+    part: model.slide,
+    media: async () => null,
+    jobs: [],
+  };
+  const reasons = new Set<string>();
+  const textColor = colorOf(parseXml('<c><schemeClr val="tx1"/></c>').documentElement, ctx) ?? "rgb(0, 0, 0)";
+  const runColors: (string | null)[] = [];
+  let bodies = 0;
+  let anyText = false;
+  let title = "";
+  const said: string[] = [];
+
+  const visit = (tree: Element | null) => {
+    for (const el of Array.from(tree?.children ?? [])) {
+      switch (el.localName) {
+        case "pic":
+          reasons.add("a picture");
+          break;
+        case "graphicFrame":
+          reasons.add(all(el, "tbl").length ? "a table" : "a chart, diagram or embedded object");
+          break;
+        case "cxnSp":
+          reasons.add("a drawing, box or highlight");
+          break;
+        case "grpSp":
+          visit(el);
+          break;
+        case "AlternateContent":
+          visit(kid(el, "Fallback"));
+          break;
+        case "sp": {
+          const spPr = kid(el, "spPr");
+          const style = kid(el, "style");
+          const hasText = shapeText(el).trim().length > 0;
+          const geometry = kid(spPr, "prstGeom")?.getAttribute("prst") ?? "rect";
+          if (fillCss(spPr, style, ctx) || kid(spPr, "blipFill") || kid(spPr, "pattFill") || lineColor(spPr, style, ctx)) {
+            reasons.add("a drawing, box or highlight");
+          } else if (!hasText && geometry !== "rect") {
+            reasons.add("a drawing, box or highlight");
+          }
+          if (!hasText) break;
+          anyText = true;
+          const ph = placeholder(el);
+          if (!ph) {
+            reasons.add("text placed freely");
+          } else if (!isTitle(ph.type) && !["dt", "ftr", "sldNum", "hdr"].includes(ph.type)) {
+            bodies++;
+            const box = shapeBox(el, ctx);
+            if (box && box.x > size.width * 0.4) reasons.add("text placed off to the right");
+          }
+          if (ph && isTitle(ph.type)) {
+            title = shapeText(el).replace(/\s+/g, " ").trim();
+            break;
+          }
+          said.push(...shapeText(el).split("\n").map((line) => line.trim()).filter(Boolean));
+          for (const run of [...all(el, "r"), ...all(el, "fld")]) {
+            if (!kid(run, "t")?.textContent?.trim()) continue;
+            const rPr = kid(run, "rPr");
+            if (kid(rPr, "highlight")) reasons.add("highlighted words");
+            runColors.push(colorOf(kid(rPr, "solidFill"), ctx));
+          }
+          break;
+        }
+      }
+    }
+  };
+  visit(spTree(model.slide));
+
+  const bg = kid(kid(model.slide.doc.documentElement, "cSld"), "bg");
+  if (kid(kid(bg, "bgPr"), "blipFill")) reasons.add("a picture");
+  if (bodies > 1) reasons.add("text side by side");
+  // Coloured words: some runs in a colour of their own, among runs that aren't.
+  const own = runColors.filter((c): c is string => c !== null && distinct(c, textColor));
+  if (own.length > 0 && own.length < runColors.length) reasons.add("coloured words");
+  if (!anyText) reasons.add("no copyable text");
+  return { picture: reasons.size > 0, reasons: [...reasons], title, said };
+}
+
 // --- text extraction ---------------------------------------------------------------
 
 function treeText(tree: Element | null): string {
@@ -985,4 +1122,15 @@ function imageType(path: string): string {
       tiff: "image/tiff",
     }[ext] ?? "application/octet-stream"
   );
+}
+
+/** An object URL's bytes as a data: URL, for drawing inside an SVG image. */
+async function dataUrl(objectUrl: string): Promise<string> {
+  const blob = await (await fetch(objectUrl)).blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
 }

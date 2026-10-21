@@ -1,6 +1,6 @@
 import { ValidationError, createId, type Id } from "@/core/shared/types";
 import { FileSource, LinkSource, NoteSource, type Source } from "@/core/source/Source";
-import type { BlobStore, SourceRepository, StudySessionRepository } from "./ports";
+import { readingKey, type BlobStore, type SourceRepository, type StudySessionRepository } from "./ports";
 
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
@@ -82,13 +82,13 @@ export class SourceService {
   async remove(sourceId: Id): Promise<void> {
     const affected = await this.sessions.where((s) => s.sourceIds.includes(sourceId));
     await this.sessions.saveMany(affected.map((s) => s.withoutSource(sourceId)));
-    await this.blobs.remove(sourceId);
+    await Promise.all([this.blobs.remove(sourceId), this.blobs.remove(readingKey(sourceId))]);
     await this.sources.remove(sourceId);
   }
 
   async removeAllIn(folderId: Id): Promise<void> {
     const doomed = await this.sources.inFolder(folderId);
-    await Promise.all(doomed.map((s) => this.blobs.remove(s.id)));
+    await Promise.all(doomed.flatMap((s) => [this.blobs.remove(s.id), this.blobs.remove(readingKey(s.id))]));
     await this.sources.removeWhere((s) => s.folderId === folderId);
   }
 }

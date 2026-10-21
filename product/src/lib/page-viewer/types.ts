@@ -1,3 +1,5 @@
+import type { PageLayout } from "./layout";
+
 /**
  * The page viewer works on any document that can be split into pages: a PDF,
  * a slide deck. Each format implements `PagedDocument` through a
@@ -29,6 +31,18 @@ export interface PagedDocument {
   render(index: number, target: HTMLElement, width: number, signal: AbortSignal): Promise<void>;
   /** The page's text, in reading order — what a chat sees of it. */
   text(index: number): Promise<string>;
+  /**
+   * A picture of the page as a JPEG, at most `maxEdge` pixels on its long
+   * side — what a chat sees of its diagrams and pictures. Null when the page
+   * can't be drawn off-screen in this browser.
+   */
+  image(index: number, maxEdge: number): Promise<Blob | null>;
+  /**
+   * For every page, whether its text alone carries it or it has to be seen
+   * (see layout.ts). Worked out for the whole document at once, so what every
+   * page repeats (logo, footer) can be told apart from what a page shows.
+   */
+  layouts(): Promise<PageLayout[]>;
   /** Frees the parsed file, workers and object URLs. */
   destroy(): void;
 }
