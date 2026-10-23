@@ -15,8 +15,9 @@ import { learning } from "@/infrastructure/learning/server";
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// Planning a long lecture can take a few minutes.
-export const maxDuration = 600;
+// Planning a long lecture can take a few minutes. 300 seconds is the most
+// Vercel's Hobby plan allows; on Pro this can go back up to 600.
+export const maxDuration = 300;
 
 // Pictures of pages are usually sent as file ids (see /api/tutor/images); when
 // they come inline, a request can carry tens of megabytes. Claude takes 32 MB.

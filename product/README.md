@@ -266,6 +266,9 @@ without.
 - It takes a while before the lesson starts: for a 127-slide lecture with
   seven earlier lectures in the folder, about 15 seconds of reading and about
   5 minutes of planning. Grading the check takes about 20 seconds.
+- Planning may run for at most 5 minutes (`maxDuration` in
+  `api/tutor/plan`), the most Vercel's Hobby plan allows, so the longest
+  lectures can time out there; on Pro it can go back up to 10 minutes.
 - Earlier material goes into planning as text only, so a concept taught only
   in a diagram of an earlier lecture may be missed.
 
