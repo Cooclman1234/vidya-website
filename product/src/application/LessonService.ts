@@ -5,7 +5,7 @@ import type { Id } from "@/core/shared/types";
 import type { Source } from "@/core/source/Source";
 import type { StudySession } from "@/core/study/StudySession";
 import type { ChatService } from "./ChatService";
-import type { LessonPlanRepository } from "./ports";
+import type { LearningLog, LessonPlanRepository } from "./ports";
 
 /** What the learner's messages say for the lesson's buttons. */
 export const EXPLAIN_MESSAGE = "Explain this slide, please.";
@@ -42,6 +42,7 @@ export class LessonService {
     private readonly plans: LessonPlanRepository,
     private readonly tutor: Tutor,
     private readonly chat: ChatService,
+    private readonly learning: LearningLog,
   ) {}
 
   plan(sessionId: Id): Promise<LessonPlan | undefined> {
@@ -135,16 +136,14 @@ export class LessonService {
     if (!plan || !plan.started || plan.atLastStep) return plan;
     const next = plan.at(plan.position + 1);
     await this.plans.save(next);
+    // Going on without asking more: the explanation of the step left behind worked.
+    void this.learning.nextStep(sessionId).catch(() => {});
     return next;
   }
 
   /** Throws the plan away, so the next lesson turn works it out again. */
   async replan(sessionId: Id): Promise<void> {
     await this.plans.remove(sessionId);
-  }
-
-  clear(sessionId: Id): Promise<void> {
-    return this.plans.remove(sessionId);
   }
 
   /**
@@ -196,6 +195,7 @@ export class LessonService {
         attached: move === "reply" ? p.attached : [],
         modelId: p.modelId,
         lesson: { plan, move },
+        seen: p.focus,
       },
       onUpdate,
     );

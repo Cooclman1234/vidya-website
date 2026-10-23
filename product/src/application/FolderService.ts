@@ -56,10 +56,9 @@ export class FolderService {
     return updated;
   }
 
-  /** Deletes the folder and everything in it. */
+  /** Deletes the folder and everything in it: its sources and sessions go with it. */
   async remove(id: Id): Promise<void> {
-    await this.sessions.removeAllIn(id);
-    await this.sources.removeAllIn(id);
+    await this.sources.removeFilesIn(id);
     await this.folders.remove(id);
   }
 }

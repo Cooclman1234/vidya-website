@@ -322,7 +322,7 @@ export function ChatPanel({
       <div ref={scroller} className={s.scroll}>
         <div className={s.thread}>
           {history.status === "loading" && <Loading label="Loading chat" />}
-          {visible?.map((message) => (
+          {visible?.map((message, i) => (
             <Message
               key={message.id}
               message={message}
@@ -331,6 +331,12 @@ export function ChatPanel({
               stepLabel={stepLabel(plan, message.step)}
               titleOf={titleOf}
               onJump={onJump}
+              // Under the last part of an explanation the learner has been shown.
+              onFeedback={
+                message.explanationId && visible[i + 1]?.explanationId !== message.explanationId
+                  ? (helped) => app.chat.feedback(message.id, helped)
+                  : undefined
+              }
             />
           ))}
           {leads && (lesson.planning || lesson.error) && history.status === "ready" && (
@@ -520,6 +526,7 @@ function Message({
   stepLabel,
   titleOf,
   onJump,
+  onFeedback,
 }: {
   message: ChatMessage;
   tutorName: string;
@@ -530,6 +537,8 @@ function Message({
   /** A source's title, if it is still in the session. */
   titleOf: (id: string) => string | undefined;
   onJump: (mark: FocusMark) => void;
+  /** Under the end of an explanation: "That helped" or "Still unclear". */
+  onFeedback?: (helped: boolean) => Promise<void>;
 }) {
   const tutor = message.role === "tutor";
   // A question's open page, or the page a part of an answer is about.
@@ -555,7 +564,42 @@ function Message({
         </p>
       )}
       <div className={s.text}>{message.body}</div>
+      {onFeedback && <ExplanationFeedback onFeedback={onFeedback} />}
     </article>
+  );
+}
+
+/** Whether an explanation helped: an outcome for it, which decides if it can help other students. */
+function ExplanationFeedback({ onFeedback }: { onFeedback: (helped: boolean) => Promise<void> }) {
+  const [said, setSaid] = useState<"helped" | "unclear" | null>(null);
+  const [failed, setFailed] = useState(false);
+  const answer = async (helped: boolean) => {
+    setSaid(helped ? "helped" : "unclear");
+    setFailed(false);
+    try {
+      await onFeedback(helped);
+    } catch {
+      setSaid(null);
+      setFailed(true);
+    }
+  };
+  if (said) {
+    return (
+      <p className={s.feedback} role="status">
+        {said === "helped" ? "Glad it helped." : "Noted. Ask about the part that’s unclear, and I’ll explain it another way."}
+      </p>
+    );
+  }
+  return (
+    <div className={s.feedback}>
+      <button type="button" className={s.feedbackButton} onClick={() => answer(true)}>
+        That helped
+      </button>
+      <button type="button" className={s.feedbackButton} onClick={() => answer(false)}>
+        Still unclear
+      </button>
+      {failed && <span className={s.feedbackError}>That didn’t go through. Try again.</span>}
+    </div>
   );
 }
 

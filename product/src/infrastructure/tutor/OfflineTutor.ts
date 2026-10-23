@@ -1,6 +1,6 @@
 import { describeLocation } from "@/core/chat/SourceFocus";
 import type { PrerequisiteResult } from "@/core/lesson/LessonPlan";
-import { TutorError, type LessonPlanDraft, type Tutor, type TutorAnswerPart, type TutorModel, type TutorRequest } from "@/core/chat/Tutor";
+import { TutorError, type LessonPlanDraft, type Tutor, type TutorAnswer, type TutorModel, type TutorRequest } from "@/core/chat/Tutor";
 
 /**
  * Stands in for the Claude tutor when there is no API to call (tests, demos). It says plainly that
@@ -16,8 +16,8 @@ export class OfflineTutor implements Tutor {
     return [{ id: "offline", label: "Offline tutor", description: "Doesn’t answer; names the sources it would use.", available: true }];
   }
 
-  async respond(request: TutorRequest): Promise<TutorAnswerPart[]> {
-    return [{ text: await this.answer(request), shows: null }];
+  async respond(request: TutorRequest): Promise<TutorAnswer> {
+    return { parts: [{ text: await this.answer(request), shows: null }], receipt: null };
   }
 
   async plan(): Promise<LessonPlanDraft> {

@@ -1,6 +1,6 @@
 import { ValidationError, createId, type Id } from "@/core/shared/types";
 import { FileSource, LinkSource, NoteSource, type Source } from "@/core/source/Source";
-import { readingKey, type BlobStore, type SourceRepository, type StudySessionRepository } from "./ports";
+import { readingKey, type BlobStore, type SourceRepository } from "./ports";
 
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
@@ -8,7 +8,6 @@ export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 export class SourceService {
   constructor(
     private readonly sources: SourceRepository,
-    private readonly sessions: StudySessionRepository,
     private readonly blobs: BlobStore,
   ) {}
 
@@ -16,14 +15,13 @@ export class SourceService {
     return this.sources.inFolder(folderId);
   }
 
-  async countIn(folderId: Id): Promise<number> {
-    return (await this.sources.inFolder(folderId)).length;
+  countIn(folderId: Id): Promise<number> {
+    return this.sources.countInFolder(folderId);
   }
 
   /** The given sources, in the order asked for, skipping any that are gone. */
   async many(ids: readonly Id[]): Promise<Source[]> {
-    const wanted = new Set(ids);
-    const found = await this.sources.where((s) => wanted.has(s.id));
+    const found = await this.sources.many(ids);
     const byId = new Map(found.map((s) => [s.id, s]));
     return ids.map((id) => byId.get(id)).filter((s): s is Source => Boolean(s));
   }
@@ -78,18 +76,23 @@ export class SourceService {
     return this.blobs.get(sourceId);
   }
 
-  /** Removes a source and takes it out of any session that used it. */
+  /** Removes a source; the repository takes it out of any session that used it. */
   async remove(sourceId: Id): Promise<void> {
-    const affected = await this.sessions.where((s) => s.sourceIds.includes(sourceId));
-    await this.sessions.saveMany(affected.map((s) => s.withoutSource(sourceId)));
-    await Promise.all([this.blobs.remove(sourceId), this.blobs.remove(readingKey(sourceId))]);
     await this.sources.remove(sourceId);
+    await this.removeFiles([sourceId]);
   }
 
-  async removeAllIn(folderId: Id): Promise<void> {
-    const doomed = await this.sources.inFolder(folderId);
-    await Promise.all(doomed.flatMap((s) => [this.blobs.remove(s.id), this.blobs.remove(readingKey(s.id))]));
-    await this.sources.removeWhere((s) => s.folderId === folderId);
+  /**
+   * Removes the stored files of every source in a folder that is being
+   * removed. The sources' records go with the folder.
+   */
+  async removeFilesIn(folderId: Id): Promise<void> {
+    await this.removeFiles((await this.sources.inFolder(folderId)).map((s) => s.id));
+  }
+
+  /** A file and its reading. Files of links and notes don't exist; removing them does nothing. */
+  private async removeFiles(sourceIds: readonly Id[]): Promise<void> {
+    await Promise.all(sourceIds.flatMap((id) => [this.blobs.remove(id), this.blobs.remove(readingKey(id))]));
   }
 }
 

@@ -66,6 +66,7 @@
 }
 
 .user {
+  color: inherit;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -100,4 +101,12 @@
   .crumbs li:not(:last-child) {
     display: none;
   }
+}
+
+.user:hover {
+  text-decoration: none;
+}
+
+.user:hover .userName {
+  color: var(--ink);
 }

@@ -31,6 +31,12 @@ export class ChatMessage implements Identifiable {
      * shown yet. The parts of an answer are shown one at a time ("Continue").
      */
     readonly held: boolean,
+    /**
+     * For a part of a tutor's answer that explained something: the explanation
+     * it is part of, which the server records after the answer (see
+     * application/LearningService). Null for every other message.
+     */
+    readonly explanationId: string | null,
   ) {}
 
   /** This message, shown to the learner. */
@@ -49,6 +55,7 @@ export class ChatMessage implements Identifiable {
       this.attached,
       this.step,
       false,
+      this.explanationId,
     );
   }
 
@@ -79,6 +86,7 @@ export class ChatMessage implements Identifiable {
       p.attached ?? [],
       p.step ?? null,
       p.held ?? false,
+      null,
     );
   }
 
@@ -95,6 +103,7 @@ export class ChatMessage implements Identifiable {
     attached?: readonly FocusMark[];
     step?: number | null;
     held?: boolean;
+    explanationId?: string | null;
   }): ChatMessage {
     return new ChatMessage(
       p.id,
@@ -109,6 +118,7 @@ export class ChatMessage implements Identifiable {
       p.attached ?? [],
       p.step ?? null,
       p.held ?? false,
+      p.explanationId ?? null,
     );
   }
 }
@@ -131,6 +141,8 @@ export interface ChatMessageSnapshot {
   step?: number | null;
   /** Absent on messages stored before answers were shown a part at a time. */
   held?: boolean;
+  /** Absent on messages stored before explanations were recorded. */
+  explanationId?: string | null;
 }
 
 export class ChatMessageCodec implements Codec<ChatMessage, ChatMessageSnapshot> {
@@ -148,6 +160,7 @@ export class ChatMessageCodec implements Codec<ChatMessage, ChatMessageSnapshot>
       attached: [...m.attached],
       step: m.step,
       held: m.held,
+      explanationId: m.explanationId,
     };
   }
 

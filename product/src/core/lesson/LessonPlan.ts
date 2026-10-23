@@ -19,6 +19,11 @@ export interface LessonStep {
   leadsTo: string;
   /** What to point at on the slide while explaining (a bullet, a formula, a diagram). */
   pointAt: string;
+  /**
+   * The concepts this step teaches, in the shared concept tree (placed by the
+   * server when the plan was made). Absent in plans made before concepts.
+   */
+  conceptIds?: readonly string[];
 }
 
 /** A slide the plan leaves out of the route, and why (a title slide, an agenda, a repeat). */
@@ -59,6 +64,8 @@ export interface LessonPrerequisite {
   taughtIn: { sourceId: Id; location: SourceLocation } | null;
   /** Where it is taught otherwise, e.g. "an introductory SQL course: SELECT and JOIN". */
   taughtWhere: string;
+  /** The concept it was matched to in the shared concept tree; absent in plans made before concepts. */
+  conceptId?: string | null;
 }
 
 /** How the student's answer to one prerequisite question was judged. */
@@ -295,7 +302,11 @@ export class LessonPlanCodec implements Codec<LessonPlan, LessonPlanSnapshot> {
       assumes: p.assumes,
       orderNote: p.orderNote,
       story: p.story,
-      steps: p.steps.map((step) => ({ ...step, location: { ...step.location } })),
+      steps: p.steps.map((step) => ({
+        ...step,
+        location: { ...step.location },
+        ...(step.conceptIds ? { conceptIds: [...step.conceptIds] } : {}),
+      })),
       skipped: p.skipped.map((page) => ({ ...page, location: { ...page.location } })),
       builds: p.builds.map((build) => ({ ...build })),
       prerequisites: p.prerequisites.map((item) => ({

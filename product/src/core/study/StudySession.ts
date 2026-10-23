@@ -58,19 +58,6 @@ export class StudySession implements Identifiable {
     return new StudySession(p.id, p.folderId, p.title, p.kind, p.mode, p.sourceIds, p.createdAt);
   }
 
-  /** A copy without a source that was removed from the folder. */
-  withoutSource(sourceId: Id): StudySession {
-    return new StudySession(
-      this.id,
-      this.folderId,
-      this.title,
-      this.kind,
-      this.mode,
-      this.sourceIds.filter((id) => id !== sourceId),
-      this.createdAt,
-    );
-  }
-
   /** "Lesson · Recap", or just "Tutorial" when the kind has one mode. */
   get label(): string {
     return this.kind.modes.all().length > 1 ? `${this.kind.label} · ${this.mode.shortLabel}` : this.kind.label;

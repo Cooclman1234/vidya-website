@@ -11,10 +11,10 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "product:install": "npm --prefix product install",
+    "product:install": "npm --prefix auth install && npm --prefix product install",
     "product:dev": "npm --prefix product run dev",
     "product:build": "npm --prefix product run build",
-    "product:typecheck": "npm --prefix product run typecheck"
+    "product:typecheck": "npm --prefix auth run typecheck && npm --prefix product run typecheck"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.8",

@@ -23,9 +23,11 @@ This repository holds two separate Next.js apps:
 | --- | --- | --- |
 | `/` | This landing site | `vidya.<domain>` (Cloudflare, `npm run deploy`) |
 | [`product/`](product/README.md) | The app people log in to: dashboard, folders, sessions, workstation, tutor | `app.vidya.<domain>`, its own deployment |
+| [`auth/`](auth/README.md) | `@vidya/auth`: sign-up, log-in and sessions on Supabase Auth, used by `product/` | Compiled into the product |
 
 They share nothing at build time: each has its own `package.json`, lockfile,
-`node_modules` and `tsconfig.json` (this one excludes `product/`). The landing
+`node_modules` and `tsconfig.json` (this one excludes `product/` and `auth/`).
+The product builds from the repository root so it can compile `auth/`. The landing
 site's **Log in** link goes to `NEXT_PUBLIC_APP_URL` (see `.env.example`); in
 development it points at the product's dev server.
 
@@ -138,3 +140,12 @@ structure; that file is words.
 The waitlist form is client-only — it validates and switches to the confirmed
 state but posts nowhere. The endpoint goes in
 [`src/components/WaitlistForm.tsx`](src/components/WaitlistForm.tsx).
+
+# to start the project
+
+To start everything again later:
+
+Open Docker Desktop.
+In product/, run npx supabase start.
+Run npm run dev.
+Go to http://localhost:3100.

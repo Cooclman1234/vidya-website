@@ -1,4 +1,4 @@
-import type { WireLessonPlan } from "../wire";
+import type { ConceptPath, WireLessonPlan } from "../wire";
 import type { MarkerSource } from "./answerParts";
 
 /**
@@ -8,6 +8,25 @@ import type { MarkerSource } from "./answerParts";
  */
 
 const text = (description: string) => ({ type: "string", description });
+
+/**
+ * A concept's place in the shared concept tree, from the broadest field down
+ * to the concept itself, each with what you know once you understand it.
+ */
+export const CONCEPT_PATH = {
+  type: "array",
+  description:
+    "Where the concept sits in a tree of everything that can be learnt, from the broadest field down to the concept itself, 2 to 6 levels, e.g. Statistics > Parameter estimation > Maximum likelihood. Reuse the names in <concept_tree> wherever they fit. The last entry is the concept: one idea that one question can check.",
+  items: {
+    type: "object",
+    additionalProperties: false,
+    required: ["name", "definition"],
+    properties: {
+      name: text("The concept's usual name, short, in English, e.g. 'Maximum likelihood estimation'."),
+      definition: text("One sentence: what you know once you understand it."),
+    },
+  },
+};
 
 const slideRef = {
   source: text("The source's key from <sources>, e.g. S1."),
@@ -28,9 +47,10 @@ export const PLAN_SCHEMA: Record<string, unknown> = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["concept", "needed_for", "question", "taught_in_source", "taught_in_slide", "taught_where"],
+        required: ["concept", "concept_path", "needed_for", "question", "taught_in_source", "taught_in_slide", "taught_where"],
         properties: {
           concept: text("The concept, in a few words, e.g. 'Inner and outer joins'."),
+          concept_path: CONCEPT_PATH,
           needed_for: text("Which slides of this lecture need it (source key and slide), and for what."),
           question: text(
             "One open question that checks the student understands it, answered in their own words in a few sentences. No hints, no options to choose from.",
@@ -49,10 +69,15 @@ export const PLAN_SCHEMA: Record<string, unknown> = {
       items: {
         type: "object",
         additionalProperties: false,
-        required: ["source", "slide", "title", "purpose", "builds_on", "leads_to", "point_at"],
+        required: ["source", "slide", "title", "purpose", "builds_on", "leads_to", "point_at", "concepts"],
         properties: {
           ...slideRef,
           title: text("A short name for what this step teaches."),
+          concepts: {
+            type: "array",
+            description: "The one to three concepts this step teaches, each as its path in the concept tree.",
+            items: { type: "object", additionalProperties: false, required: ["path"], properties: { path: CONCEPT_PATH } },
+          },
           purpose: text("What the student should understand after this step."),
           builds_on: text("How this slide follows from the steps before it: what it needs from them and why it comes now. For the first step, how it starts from what the student already knows."),
           leads_to: text("What this slide sets up for the steps after it."),
@@ -101,14 +126,24 @@ interface RawRef {
   slide: number;
 }
 
+type RawPath = { name: string; definition: string }[];
+
 interface RawPlan {
   destination: string;
   assumes: string;
-  steps: (RawRef & { title: string; purpose: string; builds_on: string; leads_to: string; point_at: string })[];
+  steps: (RawRef & {
+    title: string;
+    purpose: string;
+    builds_on: string;
+    leads_to: string;
+    point_at: string;
+    concepts?: { path: RawPath }[];
+  })[];
   skipped: (RawRef & { reason: string })[];
   builds?: { source: string; first_slide: number; last_slide: number; about: string; taught: string }[];
   prerequisites?: {
     concept: string;
+    concept_path?: RawPath;
     needed_for: string;
     question: string;
     taught_in_source: string;
@@ -155,6 +190,7 @@ export function readPlan(
         connection: step.builds_on,
         leadsTo: step.leads_to,
         pointAt: step.point_at,
+        concepts: (step.concepts ?? []).map((c) => readPath(c.path)).filter((path) => path.length > 0).slice(0, 3),
       },
     ];
   });
@@ -190,6 +226,7 @@ export function readPlan(
         question: item.question.trim(),
         taughtIn,
         taughtWhere: item.taught_where ?? "",
+        conceptPath: readPath(item.concept_path),
       };
     });
 
@@ -203,6 +240,14 @@ export function readPlan(
     builds,
     prerequisites,
   };
+}
+
+/** A concept path as the model wrote it, cleaned: named entries only, at most six. */
+export function readPath(raw: RawPath | undefined): ConceptPath {
+  return (raw ?? [])
+    .map((node) => ({ name: String(node?.name ?? "").trim(), definition: String(node?.definition ?? "").trim() }))
+    .filter((node) => node.name)
+    .slice(0, 6);
 }
 
 /** The shape the model judges the prerequisite check in: one result per question, in order. */

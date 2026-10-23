@@ -1,14 +1,10 @@
-/** A string-keyed JSON store. The seam between repositories and the browser. */
+/**
+ * A string-keyed JSON store for small per-browser settings (see Preferences).
+ * The learner's records live in Supabase, not here.
+ */
 export interface KeyValueStore {
   read<T>(key: string): T | undefined;
   write<T>(key: string, value: T): void;
-}
-
-export class StorageFullError extends Error {
-  constructor() {
-    super("Your browser's storage for Vidya is full. Remove some sources and try again.");
-    this.name = "StorageFullError";
-  }
 }
 
 /**
@@ -36,11 +32,8 @@ export class LocalStorageStore implements KeyValueStore {
     if (typeof window === "undefined") return;
     try {
       window.localStorage.setItem(this.key(key), JSON.stringify(value));
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "QuotaExceededError") {
-        throw new StorageFullError();
-      }
-      throw error;
+    } catch {
+      // Storage full or blocked (some private modes): the setting just isn't remembered.
     }
   }
 }

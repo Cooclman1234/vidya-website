@@ -3,7 +3,6 @@ import { StudySession } from "@/core/study/StudySession";
 import type { Registry } from "@/core/shared/Registry";
 import { ValidationError, type Id } from "@/core/shared/types";
 import type { ChatService } from "./ChatService";
-import type { LessonService } from "./LessonService";
 import type { FolderRepository, StudySessionRepository } from "./ports";
 import type { SourceService } from "./SourceService";
 
@@ -22,7 +21,6 @@ export class StudySessionService {
     private readonly folders: FolderRepository,
     private readonly sources: SourceService,
     private readonly chat: ChatService,
-    private readonly lessons: LessonService,
     readonly kinds: Registry<SessionKind>,
   ) {}
 
@@ -30,8 +28,8 @@ export class StudySessionService {
     return this.sessions.inFolder(folderId);
   }
 
-  async countIn(folderId: Id): Promise<number> {
-    return (await this.sessions.inFolder(folderId)).length;
+  countIn(folderId: Id): Promise<number> {
+    return this.sessions.countInFolder(folderId);
   }
 
   get(id: Id): Promise<StudySession | undefined> {
@@ -68,15 +66,8 @@ export class StudySessionService {
     return session;
   }
 
-  async remove(id: Id): Promise<void> {
-    await this.chat.clear(id);
-    await this.lessons.clear(id);
-    await this.sessions.remove(id);
-  }
-
-  async removeAllIn(folderId: Id): Promise<void> {
-    const doomed = await this.sessions.inFolder(folderId);
-    await Promise.all(doomed.flatMap((s) => [this.chat.clear(s.id), this.lessons.clear(s.id)]));
-    await this.sessions.removeWhere((s) => s.folderId === folderId);
+  /** Removes the session; its chats and lesson plan go with it. */
+  remove(id: Id): Promise<void> {
+    return this.sessions.remove(id);
   }
 }

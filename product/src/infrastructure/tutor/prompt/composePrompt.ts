@@ -9,6 +9,7 @@ import type {
   WireLessonPlan,
   WireSource,
 } from "../wire";
+import type { SharedExplanation } from "@/core/learning/learning";
 import type { MarkerSource } from "./answerParts";
 import { fill, promptFile } from "./promptFiles";
 
@@ -66,8 +67,12 @@ export class PromptFileMissing extends Error {}
 /** Claude takes up to 600 images in one request; stay well under it. */
 const MAX_PICTURES_PER_REQUEST = 500;
 
-/** Server only: builds the prompt from the prompt files and what the browser sent. */
-export async function composePrompt(p: TutorPayload): Promise<TutorPrompt> {
+/**
+ * Server only: builds the prompt from the prompt files and what the browser
+ * sent. `shared` are explanations that worked for other learners, given to
+ * the tutor as examples to adapt (see ExplanationService.sharedFor).
+ */
+export async function composePrompt(p: TutorPayload, shared: readonly SharedExplanation[] = []): Promise<TutorPrompt> {
   const values = {
     session_title: p.session.title,
     session_kind: p.session.kind.toLowerCase(),
@@ -105,6 +110,7 @@ export async function composePrompt(p: TutorPayload): Promise<TutorPrompt> {
   const open = p.focus && openPage(p.focus, p.sources, keyOf);
   if (open) latest.push(open);
   if (p.attached.length > 0) latest.push(attachedPages(p.attached, keyOf));
+  if (shared.length > 0) latest.push(await sharedBlock(shared));
   latest.push(p.question);
   if (p.lesson) latest.push(await lessonTurn(p.lesson, values, p.sources, keyOf));
 
@@ -119,8 +125,12 @@ export async function composePrompt(p: TutorPayload): Promise<TutorPrompt> {
   };
 }
 
-/** Server only: the prompt that works out a lesson's plan from every source. */
-export async function composePlanPrompt(p: PlanPayload): Promise<PlanPrompt> {
+/**
+ * Server only: the prompt that works out a lesson's plan from every source.
+ * `outline` is the top of the shared concept tree, so the plan's concepts
+ * reuse its names.
+ */
+export async function composePlanPrompt(p: PlanPayload, outline: readonly string[] = []): Promise<PlanPrompt> {
   const values = {
     session_title: p.session.title,
     session_kind: p.session.kind.toLowerCase(),
@@ -135,9 +145,13 @@ export async function composePlanPrompt(p: PlanPayload): Promise<PlanPrompt> {
   const earlierBlock = earlier.length
     ? sourcesBlock(earlier, earlierKeyOf, "earlier_material")
     : [{ type: "text" as const, text: "<earlier_material>\nNone: there is nothing else in the course folder.\n</earlier_material>" }];
+  const tree = {
+    type: "text" as const,
+    text: `<concept_tree>\nThe top of the concept tree the plan's concept paths go into; reuse these names where they fit.\n${outline.length ? outline.join("\n") : "(empty so far)"}\n</concept_tree>`,
+  };
   return {
     instructions: fill(main, values, "lesson/plan"),
-    sources: [...earlierBlock, ...sourcesBlock(p.sources, keyOf)],
+    sources: [...earlierBlock, ...sourcesBlock(p.sources, keyOf), tree],
     request: request ? fill(request, values, "lesson/plan-request") : "Work out the plan for this lesson now.",
     effort: "high",
     keys: new Map(p.sources.map((s, i) => [`S${i + 1}`, { sourceId: s.id, count: s.pages?.length ?? 0 }])),
@@ -173,6 +187,23 @@ export async function composeCheckPrompt(p: CheckPayload): Promise<StructuredPro
     request: `${questions.join("\n")}\n\nJudge each answer now, in the same order.`,
     effort: "medium",
   };
+}
+
+/** Explanations that worked for other learners, with prompts/learning/shared.md on how to use them. */
+async function sharedBlock(shared: readonly SharedExplanation[]): Promise<string> {
+  const how = (await promptFile("learning/shared")) ?? "";
+  const examples = shared.map((e, i) =>
+    [
+      `<example number="${i + 1}" style=${attr(e.style ?? "")} worked_for="${e.worked} of ${e.tried} students">`,
+      `Trouble: ${e.situation}`,
+      e.material ? `The slide already said: ${e.material}` : "",
+      e.body.trim(),
+      "</example>",
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
+  return `<shared_explanations>\n${how}\n\n${examples.join("\n")}\n</shared_explanations>`;
 }
 
 /** The plan, as the tutor reads it every lesson turn: its anchor. */

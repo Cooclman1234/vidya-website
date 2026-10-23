@@ -1,0 +1,111 @@
+/* Log-in, sign-up and the account page: one narrow column of form on paper. */
+
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--s5) 16px var(--s6);
+}
+
+.logo:hover {
+  text-decoration: none;
+}
+
+.main {
+  width: 100%;
+  max-width: 440px;
+  margin-top: var(--s6);
+}
+
+.card {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s4);
+  border: var(--rule-w) solid var(--ink);
+  background: var(--paper);
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: var(--s3);
+  }
+}
+
+.head {
+  display: grid;
+  gap: 10px;
+}
+
+.title {
+  font-weight: 900;
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+}
+
+.fields {
+  display: grid;
+  gap: var(--s3);
+}
+
+.names {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+
+@media (max-width: 420px) {
+  .names {
+    grid-template-columns: 1fr;
+  }
+}
+
+.actions {
+  display: grid;
+  gap: var(--s2);
+}
+
+.actions :global(.btn) {
+  width: 100%;
+}
+
+.error,
+.notice {
+  font-size: 14px;
+  line-height: 22px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--danger);
+  background: var(--paper-2);
+}
+
+.notice {
+  border-left-color: var(--accent);
+}
+
+.switch {
+  font-size: 14px;
+  line-height: 22px;
+  color: var(--ink-70);
+  text-align: center;
+}
+
+.switch a {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.section {
+  display: grid;
+  gap: var(--s3);
+  padding-top: var(--s4);
+  border-top: var(--rule-w) solid var(--rule);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}

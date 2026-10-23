@@ -3,7 +3,8 @@
  * Shared by both sides; plain data only, so it survives JSON.
  *
  * The browser sends the sources' text, and pictures of their pages, because
- * the files live in the browser (IndexedDB), not on the server.
+ * the browser is where the files are read (from Supabase Storage, with a
+ * copy in IndexedDB) and where each page's text and picture are worked out.
  */
 
 /**
@@ -68,6 +69,9 @@ export interface WireAttachment {
   text: string;
 }
 
+export type { ConceptPath } from "@/core/learning/learning";
+import type { ConceptPath } from "@/core/learning/learning";
+
 /** A step of a lesson's plan; its slide is page `number` of source `sourceId`. */
 export interface WireLessonStep {
   title: string;
@@ -77,6 +81,10 @@ export interface WireLessonStep {
   connection: string;
   leadsTo: string;
   pointAt: string;
+  /** Server only: the concepts the model says this step teaches, before they are placed in the tree. */
+  concepts?: ConceptPath[];
+  /** The concepts this step teaches, once placed in the shared concept tree. */
+  conceptIds?: readonly string[];
 }
 
 /** A build among the slides: slides first to last of source `sourceId`, all about one aspect. */
@@ -96,6 +104,10 @@ export interface WirePrerequisite {
   /** Where the earlier material in the folder teaches it: page `number` of source `sourceId`. */
   taughtIn: { sourceId: string; number: number } | null;
   taughtWhere: string;
+  /** Server only: the concept's path, before it is placed in the tree. */
+  conceptPath?: ConceptPath;
+  /** The concept it was matched to in the shared concept tree. */
+  conceptId?: string | null;
   /** Once the student has answered and the answer has been judged. */
   answer?: string;
   result?: { verdict: "understood" | "partly" | "missing"; note: string; feedback?: string };
@@ -128,6 +140,8 @@ export interface WireLesson {
 export interface TutorPayload {
   /** A model id from GET /api/tutor; the default model when absent. */
   model?: string;
+  /** The study session's id: for finding explanations that worked, and the answer's receipt. */
+  sessionId: string;
   session: {
     title: string;
     /** e.g. "Lesson". */
@@ -163,6 +177,8 @@ export interface PlanPayload {
 /** POST /api/tutor/check: judge the student's answers to prerequisite questions (the app sends one at a time). */
 export interface CheckPayload {
   model?: string;
+  /** The study session's id: what the check shows is kept about the learner. */
+  sessionId?: string;
   session: TutorPayload["session"];
   prerequisites: WirePrerequisite[];
   answers: string[];
@@ -195,6 +211,11 @@ export type TutorStreamEvent =
   | { type: "part"; sourceId: string; number: number }
   /** In a lesson: a new part starts, teaching this step of the plan (1-based). */
   | { type: "step"; number: number }
+  /**
+   * After the answer: the server's receipt for what it said (every `text`
+   * event, joined), handed back with the turn to /api/learning/turn.
+   */
+  | { type: "receipt"; receipt: string; issuedAt: number; offered: string[]; modelId: string }
   | { type: "done" }
   | { type: "error"; message: string };
 
@@ -203,7 +224,32 @@ export interface TutorModelsResponse {
   models: { id: string; label: string; description: string; available: boolean }[];
 }
 
+/** POST /api/learning/turn: a tutor's answer, reported after it was saved, to be kept as an explanation. */
+export interface LearningTurnPayload {
+  sessionId: string;
+  threadId: string;
+  sessionTitle: string;
+  question: string;
+  /** Every `text` event of the answer, joined, exactly as streamed. */
+  said: string;
+  modelId: string;
+  offered: string[];
+  issuedAt: number;
+  receipt: string;
+  messageIds: string[];
+  questionMessageId: string | null;
+  page: { label: string; text: string } | null;
+  wentBack: boolean;
+}
+
+/** POST /api/learning/outcome: the learner went on, or said whether an explanation helped. */
+export type LearningOutcomePayload =
+  | { signal: "next-step"; sessionId: string }
+  | { signal: "feedback"; messageId: string; helped: boolean };
+
 export const TUTOR_ENDPOINT = "/api/tutor";
+export const LEARNING_TURN_ENDPOINT = "/api/learning/turn";
+export const LEARNING_OUTCOME_ENDPOINT = "/api/learning/outcome";
 export const PLAN_ENDPOINT = "/api/tutor/plan";
 export const IMAGES_ENDPOINT = "/api/tutor/images";
 export const CHECK_ENDPOINT = "/api/tutor/check";

@@ -1,3 +1,4 @@
+import { forLearner } from "@/infrastructure/auth/routeGuard";
 import { availableModels, tutorProviders } from "@/infrastructure/tutor/providers";
 import type { ImagesResponse } from "@/infrastructure/tutor/wire";
 
@@ -20,7 +21,7 @@ const MAX_IMAGE_BYTES = 4_000_000;
 const KEEP_SECONDS = 7 * 24 * 60 * 60;
 const PARALLEL_UPLOADS = 6;
 
-export async function POST(request: Request) {
+export const POST = forLearner(async (request) => {
   const models = availableModels();
   if (models.length === 0) {
     return fail(503, "The tutor isn’t set up yet: add ANTHROPIC_API_KEY to .env.local and restart the dev server.");
@@ -57,7 +58,7 @@ export async function POST(request: Request) {
 
   const body: ImagesResponse = { ids };
   return Response.json(body, { headers: { "cache-control": "no-store" } });
-}
+});
 
 function fail(status: number, message: string) {
   return Response.json({ message }, { status });

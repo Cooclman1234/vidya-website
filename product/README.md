@@ -2,13 +2,13 @@
 
 The signed-in product behind the landing site, for students following university courses: the dashboard, course folders, folder sources, lesson and tutorial sessions, and the session workstation. It uses the same stack and design system as the landing site: Next.js 16, React 19, TypeScript, CSS Modules, Hanken Grotesk, ultramarine on paper, no rounding, no shadows.
 
-It lives in `product/` inside the landing site's repository but is a separate app: its own dependencies, build and deployment, on its own subdomain (`app.vidya.<domain>`). The landing site's **Log in** link points here. `next.config.ts` pins this folder as the build root so the two never mix.
-
-Authentication is not built yet. A demo session stands in for the signed-in user.
+It lives in `product/` inside the landing site's repository but is a separate app: its own dependencies, build and deployment, on its own subdomain (`app.vidya.<domain>`). The landing site's **Log in** link points here. Learners sign up and log in with email and password (Supabase Auth, through [`../auth`](../auth/README.md), the sign-in package next to this folder); everything they make is kept in Supabase: records in Postgres, files in Storage. See [Accounts and data](#accounts-and-data-supabase).
 
 ```bash
+npm --prefix ../auth install   # once: the sign-in package's own dependencies
 npm install
-npm run dev        # http://localhost:3100
+npx supabase start             # the local Supabase (Docker), with both migrations applied
+npm run dev                    # http://localhost:3100
 npm run typecheck
 npm run build
 ```
@@ -24,7 +24,7 @@ From the repository root, `npm run product:dev` (and `product:install`, `product
 | Start session | dialog | **Lesson** or **Tutorial**. For a lesson, how to take it: **Study it myself** or **Teach me the lesson** (Vidya teaches it as one connected story). Then a title and the folder sources it covers. |
 | Workstation | `/folders/[folderId]/sessions/[sessionId]` | Split in half. Left: the open source. PDFs and PowerPoint decks are read a page (or slide) at a time, with the previous and next ones peeking out above and below and a rail to scrub through; other sources show their preview. The menu button lists the session's sources (switch, or take one out of the chats) and every page as a thumbnail to jump to. The page on screen, and its text, go with every question; each question is marked with its page, and the mark opens it again. Right: the chats, by default the **Lesson chat** (or **Tutorial chat**) and **Extra notes**, each with its own history. Bottom: a status bar. On a phone, a switcher shows one half at a time. |
 
-Everything is stored in the browser for now: records in `localStorage`, file contents in IndexedDB. The tutor is Claude, called through the app's own API routes (`/api/tutor`), which hold the API key; see [Teach me the lesson: how it works](#teach-me-the-lesson-how-it-works). Without a key, swap in `OfflineTutor`, which says it isn't connected and names the sources a real answer would use.
+Records are kept in Supabase Postgres and files in Supabase Storage, as the signed-in learner (row-level security keeps each learner to their own); the browser keeps only the chosen model and a cached copy of files it has read. The tutor is Claude, called through the app's own API routes (`/api/tutor`), which hold the API key; see [Teach me the lesson: how it works](#teach-me-the-lesson-how-it-works). Without a key, swap in `OfflineTutor`, which says it isn't connected and names the sources a real answer would use.
 
 ## Teach me the lesson: how it works
 
@@ -89,8 +89,8 @@ The files live in the browser, so the browser reads them
    background tab. They are uploaded once through `POST /api/tutor/images` to
    the Claude Files API (kept 7 days), so later requests name them by file
    id. If the upload fails, they are sent inline instead.
-5. **Saved.** All of this is saved next to the file in IndexedDB (key
-   `<source id>:reading`), so each file is read once; reopening a session
+5. **Saved.** All of this is saved next to the file in Supabase Storage
+   (`<user id>/<source id>.reading.json`, with a copy in IndexedDB), so each file is read once; reopening a session
    doesn't read it again. A saved reading carries a version
    (`READING_VERSION`): when the rules change, the version goes up and every
    file is read again the next time it is used. Pictures are uploaded again
@@ -129,9 +129,11 @@ last slide, the one aspect all its slides are about, and how it is taught:
 step by step (one route step per slide, when the order is the point, such as
 a transaction trace) or on its last slide (when the steps only reveal more of
 the same). The plan is checked (slides that don't exist are dropped) and
-stored as a `LessonPlan` (`core/lesson/LessonPlan.ts`) in `localStorage`
-(`vidya:plans.v1`, under the session's id), with the step the lesson is on
-and the check's answers and results.
+stored as a `LessonPlan` (`core/lesson/LessonPlan.ts`) in Postgres
+(`lesson_plans`, under the session's id), with the step the lesson is on
+and the check's answers and results. Before it is sent, the server places
+each step's concepts and each prerequisite's concept in the shared concept
+tree (`conceptIds`, `conceptId`).
 
 ### 3. The check, and the review
 
@@ -247,11 +249,11 @@ without.
 
 | What | Where | When it changes |
 | --- | --- | --- |
-| Files | IndexedDB, key `<source id>` | Never; a file stays as added |
-| Each file's reading (text, layouts, builds, picture ids) | IndexedDB, key `<source id>:reading` | Read again when `READING_VERSION` goes up; pictures uploaded again after 6 days |
+| Files | Storage, bucket `sources`, `<user id>/<source id>` (cached in IndexedDB) | Never; a file stays as added |
+| Each file's reading (text, layouts, builds, picture ids) | Storage, `<user id>/<source id>.reading.json` | Read again when `READING_VERSION` goes up; pictures uploaded again after 6 days |
 | Pictures of pages | Claude Files API | Expire after 7 days |
-| Chat messages, with which parts are still held | `localStorage`, `vidya:messages.v2` | As the chat goes on |
-| Lesson plans, with the check's answers and results | `localStorage`, `vidya:plans.v1` | Made once per session; "Plan the lesson again" in the Route list makes a new one. Plans made before builds or prerequisites were tracked load without them (no check; builds are still announced from the build marks in the sources). |
+| Chat messages, with which parts are still held | Postgres, `messages` | As the chat goes on |
+| Lesson plans, with the check's answers and results | Postgres, `lesson_plans` (and `lesson_step_concepts`) | Made once per session; "Plan the lesson again" in the Route list makes a new one. Plans made before builds or prerequisites were tracked load without them (no check; builds are still announced from the build marks in the sources). |
 | Prompts | `prompts/` | Read on every request in development, once at start in production |
 
 ### 7. Known limits
@@ -267,6 +269,34 @@ without.
 - Earlier material goes into planning as text only, so a concept taught only
   in a diagram of an earlier lecture may be missed.
 
+## Accounts and data (Supabase)
+
+**Sign-in.** Email and password, through Supabase Auth (passwords never reach our tables). Sign-up sends the first and last name as metadata, and the database's `create_profile` trigger makes the learner's `profiles` row; `sync_profile_email` keeps its email in step with Auth. Learners can change only their own name (`/account`). With email confirmation on (Supabase's default), the confirmation link leads to `/auth/callback`, which signs them in. `proxy.ts` refreshes the session before every request and sends signed-out visitors to `/login?next=…`; every `/api` route also checks the session itself (`forLearner`).
+
+**Schema.** `supabase/migrations/` (working directory `product` for Supabase's GitHub integration):
+
+- `20261021000000_initial_schema.sql`: profiles; folders, sources, sessions (+ `session_sources`), messages, lesson plans; the concept tree and its links; explanations and their concepts and outcomes; characteristics; each learner's knowledge graph (`learner_concepts`); row-level security; the `sources` Storage bucket.
+- `20261023000000_learning_server.sql`: learners only read explanations, outcomes, characteristics, concepts and their knowledge graph; the server writes them (service role), so nothing a browser writes can reach the shared library or another learner's tutor. Plus `place_concept_path`, `link_concepts`, `find_explanations`, `rebuild_learner_concepts` (server only) and `learner_standing`.
+
+Removing a folder removes its sources and sessions; a session, its messages and plan; a source, its place in sessions. Explanations, outcomes and characteristics stay (what was learnt isn't undone), and go with the account. Files in Storage don't cascade, so `SourceService` removes them.
+
+**Learner data.**
+
+| When | What happens | Where |
+| --- | --- | --- |
+| A plan is made | Each step's concepts and each prerequisite's are placed in the shared tree (reusing nodes whose names match); the lecture's concepts *build on* its prerequisites | `api/tutor/plan`, `ConceptService` |
+| The check is judged | One characteristic per answer (`origin = check`, its verdict, the tutor's note) | `api/tutor/check`, `CheckRecordService` |
+| A tutor answers | The route signs what it said (a receipt). The browser reports the turn; a quick model judges whether it explained something (concepts, situation, style, language) and how the previous explanation landed. Explanations are kept and linked to their messages | `api/learning/turn`, `ExplanationService`, `prompts/learning/judge.md` |
+| Next step / That helped / Still unclear | An outcome for the latest explanation (or that message's). An explanation is shared while its learner's latest outcome is `understood` | `api/learning/outcome` |
+| The learner asks | Up to three shared explanations of the step's concepts (or the chat's latest explanation's) go to the tutor as examples to adapt, never copied | `api/tutor`, `find_explanations`, `prompts/learning/shared.md` |
+| After any of these | The learner's knowledge graph is worked out again from characteristics and outcomes | `rebuild_learner_concepts` |
+
+Without `SUPABASE_SERVICE_ROLE_KEY` the tutor works as before and none of this is recorded.
+
+**Testing locally.** `npx supabase start` runs Supabase in Docker with both migrations; `npx supabase status` prints its URL and keys, and Mailpit (http://127.0.0.1:54324) catches the confirmation emails. `npx supabase db reset` starts the database again from the migrations; `npx supabase stop` stops it.
+
+**Going live.** Apply the migrations to the hosted project (GitHub integration, or `npx supabase link` then `npx supabase db push`), set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` where the app is deployed, and in Authentication → URL Configuration set the Site URL to the app's address and add `https://app.vidya.<domain>/auth/callback` to the redirect URLs. The deployment must include `../auth` (build from the repository, with `product` as the app's folder).
+
 ## Architecture
 
 ```
@@ -278,21 +308,27 @@ src/
                      (Lesson: SelfStudy, Teach; Tutorial: one mode)
     chat/            ChatMessage, ChatThread (Main, Notes), Tutor (interface)
     lesson/          LessonPlan: a "Teach me the lesson" route (steps, skipped slides, builds)
+    learning/        Concept paths, explanations, outcomes: the vocabulary of learner data
     session/         Session / User (interface) — the signed-in user, not a study session
     shared/          Registry<T>, Codec<T,S>, ids, validation
   application/     Use cases. Depends only on core and on ports.ts.
-    ports.ts         Repository<T>, BlobStore, ChangeFeed: the interfaces infrastructure implements
-    FolderService, SourceService, StudySessionService, ChatService
+    ports.ts         Repository<T>, BlobStore, ChangeFeed, LearningLog: the interfaces infrastructure implements
+    FolderService, SourceService, StudySessionService, ChatService, AccountService
     LessonService    Plans a "Teach me the lesson" session, then teaches it turn by turn
+    learning/        Server only: ConceptService, ExplanationService, CheckRecordService,
+                     and their ports (LearningStore, ConceptTree, TurnJudge)
   infrastructure/  Implementations of the ports.
-    storage/         KeyValueStore (localStorage / memory), ChangeBus (observer)
-    repositories/    StoredRepository<T,S>, a generic repository over any KeyValueStore
-    blobs/           IndexedDbBlobStore, MemoryBlobStore
+    auth/            Supabase config, server helpers (learner and service-role clients),
+                     forLearner (the API routes' session check), SupabaseSession
+    supabase/        SupabaseRepository<T,S> and one repository per table
+    learning/        SupabaseLearningStore, ClaudeTurnJudge, answer receipts,
+                     RemoteLearningLog (browser side); server.ts is their composition root
+    storage/         KeyValueStore (localStorage, for preferences only), ChangeBus (observer)
+    blobs/           SupabaseBlobStore, CachedBlobStore (decorator), IndexedDbBlobStore, MemoryBlobStore
     tutor/           The tutor: RemoteTutor (browser side), SourceTextReader (what it sees of
                      each source), wire.ts (what browser and server send), prompt/ (prompt
                      building, plan schema, page and step markers), claude/ (the Claude
                      API), providers.ts, models.ts; OfflineTutor for running without an API
-    DemoSession
   lib/
     page-viewer/     Reads paged documents: PagedDocument + a DocumentLoader per format (pdf.js
                      for PDFs, JSZip for .pptx), PageViewer, PageThumbnails; per page its text,
@@ -306,9 +342,14 @@ src/
     shell/           TopBar, Logo
     features/        dashboard, folder, sources, workstation
   app/             Next.js routes. Thin: each one renders a feature view.
+    (auth)/          /login, /signup — no workspace, no container
+    (app)/           Every workspace page; its layout checks the learner on the server
+    auth/callback/   Where the link in a confirmation email leads
     api/tutor/       The tutor's server side: route.ts (answers), plan/ (a lesson's plan),
                      check/ (judges the prerequisite check), images/ (uploads pictures
                      of pages). The API key never leaves it.
+    api/learning/    turn/ (keeps an answer as an explanation), outcome/ (next step, feedback)
+  proxy.ts         Before every request: refreshes the session, sends signed-out visitors to /login
 ```
 
 How the SOLID principles show up:
@@ -317,14 +358,13 @@ How the SOLID principles show up:
 - **Open/closed.** Folder kinds, session kinds and modes, chat threads and source types are strategies held in a `Registry`. The UI asks for capabilities (`folder.supportsSessions`, `kind.beta`, `mode.tutorLeads`, `presenterFor(source)`) instead of switching on ids.
 - **Liskov substitution.** Every `Source` subclass works wherever a `Source` is expected: lists, pickers, the explorer, tabs.
 - **Interface segregation.** Each repository interface adds only the one query its collection needs (`inFolder`, `inThread`). `Tutor` and `Session` are one method each.
-- **Dependency inversion.** Services depend on `ports.ts`, never on localStorage or IndexedDB. Views get services from the container and never construct them.
+- **Dependency inversion.** Services depend on `ports.ts`, never on Supabase, localStorage or IndexedDB; the learning services depend on `application/learning/ports.ts`. Views get services from the container and never construct them.
 
 ## Extending it
 
 - **Set up the tutor:** copy `.env.example` to `.env.local` and add `ANTHROPIC_API_KEY`. The chat's model picker then offers the Claude models; set `TUTOR_DEFAULT_MODEL` to change the main teacher model.
 - **Change what the tutor is told:** edit the files in `prompts/` (see `prompts/README.md`). `tutor.md` is the main system prompt, the same for every model; `modes/teach.md` is how "Teach me the lesson" is taught. In development, `POST /api/tutor?preview` returns the assembled prompt without calling a model.
-- **Add authentication:** implement `Session` and swap it for `DemoSession` in the container.
-- **Move storage to a server:** implement the interfaces in `application/ports.ts` against your API and swap them in the container. No service or view changes.
+- **Move storage to another backend:** implement the interfaces in `application/ports.ts` (keeping their cascade rules) and swap them in the container. No service or view changes.
 - **Add a session kind or mode** (e.g. exam revision): implement `SessionKind` with its `modes` and register it in `sessionKinds`, or add a `SessionMode` to an existing kind. It appears in the start-session dialog automatically; a kind with one mode skips the mode question.
 - **Add a default chat:** implement `ChatThread` and register it in `chatThreads`. Every new session opens with it as a tab.
 - **Add a folder kind:** implement `FolderKind` with its `capabilities` and register it in `folderKinds`. Set `beta: true` to show it without letting folders of that kind be created.

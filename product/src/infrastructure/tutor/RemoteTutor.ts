@@ -5,7 +5,9 @@ import {
   type LessonPlanDraft,
   type LessonPlanRequest,
   type PrerequisiteCheckRequest,
+  type AnswerReceipt,
   type Tutor,
+  type TutorAnswer,
   type TutorAnswerPart,
   type TutorModel,
   type TutorRequest,
@@ -61,7 +63,7 @@ export class RemoteTutor implements Tutor {
   async respond(
     request: TutorRequest,
     onUpdate?: (soFar: readonly TutorAnswerPart[]) => void,
-  ): Promise<TutorAnswerPart[]> {
+  ): Promise<TutorAnswer> {
     const payload = await this.payload(request);
     const response = await fetch(this.endpoint, {
       method: "POST",
@@ -79,6 +81,9 @@ export class RemoteTutor implements Tutor {
     // What a page is called, and how many there are, to mark each part with its page.
     const paged = new Map(payload.sources.map((s) => [s.id, { unit: s.unit ?? "page", count: s.pages?.length ?? 0 }]));
     const parts: TutorAnswerPart[] = [{ text: "", shows: null }];
+    // Every text event, joined, as the route sent it: what its receipt vouches for.
+    let said = "";
+    let receipt: AnswerReceipt | null = null;
     const soFar = () =>
       parts.map((part) => ({ ...part, text: part.text.trim() })).filter((part) => part.text || part.shows);
 
@@ -102,7 +107,16 @@ export class RemoteTutor implements Tutor {
         onUpdate?.(soFar());
       } else if (event.type === "text") {
         parts[parts.length - 1].text += event.text;
+        said += event.text;
         onUpdate?.(soFar());
+      } else if (event.type === "receipt") {
+        receipt = {
+          receipt: event.receipt,
+          issuedAt: event.issuedAt,
+          said,
+          offered: event.offered,
+          modelId: event.modelId,
+        };
       } else if (event.type === "error") {
         throw new TutorError(event.message);
       }
@@ -110,7 +124,7 @@ export class RemoteTutor implements Tutor {
 
     const answer = soFar().filter((part) => part.text);
     if (answer.length === 0) throw new TutorError("The tutor didn’t answer. Ask again.");
-    return answer;
+    return { parts: answer, receipt };
   }
 
   async plan(request: LessonPlanRequest, onProgress?: (note: string) => void): Promise<LessonPlanDraft> {
@@ -181,6 +195,7 @@ export class RemoteTutor implements Tutor {
         : [];
     const payload: CheckPayload = {
       model: request.modelId,
+      sessionId: request.session.id,
       session: sessionOf(request.session),
       prerequisites: [(wirePlan(plan).prerequisites ?? [])[index]],
       answers: [plan.check.answers[index] ?? ""],
@@ -220,6 +235,7 @@ export class RemoteTutor implements Tutor {
 
     return {
       model: modelId,
+      sessionId: session.id,
       session: sessionOf(session),
       thread: { id: thread.id, label: thread.label(session) },
       sources: await Promise.all(sources.map((s) => this.reader.textOf(s))),
@@ -291,6 +307,7 @@ function wirePlan(plan: LessonPlan): WireLessonPlan {
       question: item.question,
       taughtIn: item.taughtIn && { sourceId: item.taughtIn.sourceId, number: item.taughtIn.location.number },
       taughtWhere: item.taughtWhere,
+      conceptId: item.conceptId ?? null,
       ...(plan.check.results?.[i] ? { answer: plan.check.answers[i] ?? "", result: { ...plan.check.results[i]! } } : {}),
     })),
   };

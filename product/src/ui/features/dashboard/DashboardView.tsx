@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useApp } from "../../di/AppProvider";
+import { useCurrentUser } from "../../di/AppProvider";
 import { useLiveQuery } from "../../hooks/useLiveQuery";
 import { TopBar } from "../../shell/TopBar";
 import { Loading } from "../../primitives/StatusBlock";
@@ -12,8 +12,7 @@ import s from "./DashboardView.module.css";
 
 /** The first page after sign-in: a greeting and every folder. */
 export function DashboardView() {
-  const { session } = useApp();
-  const user = session.currentUser();
+  const user = useCurrentUser();
   const [creating, setCreating] = useState(false);
   const [today, setToday] = useState<string | null>(null);
 

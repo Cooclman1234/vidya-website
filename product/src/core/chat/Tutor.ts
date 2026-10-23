@@ -97,6 +97,27 @@ export interface TutorAnswerPart {
   step?: number;
 }
 
+/**
+ * The server's receipt for an answer: what it said, signed, so the answer can
+ * be kept as an explanation later without trusting the browser's copy.
+ */
+export interface AnswerReceipt {
+  receipt: string;
+  issuedAt: number;
+  /** The answer's text exactly as it was sent. */
+  said: string;
+  /** Shared explanations the tutor was given as examples. */
+  offered: readonly string[];
+  /** The model that answered. */
+  modelId: string;
+}
+
+/** An answer: its parts, and its receipt when the tutor gives one. */
+export interface TutorAnswer {
+  parts: TutorAnswerPart[];
+  receipt: AnswerReceipt | null;
+}
+
 /** One model the tutor can answer with, e.g. "Claude Opus 5.5". */
 export interface TutorModel {
   id: string;
@@ -121,7 +142,7 @@ export interface Tutor {
    * The answer, in one or more parts. A tutor that streams calls `onUpdate`
    * with the parts so far as they arrive; the promise resolves with all of them.
    */
-  respond(request: TutorRequest, onUpdate?: (soFar: readonly TutorAnswerPart[]) => void): Promise<TutorAnswerPart[]>;
+  respond(request: TutorRequest, onUpdate?: (soFar: readonly TutorAnswerPart[]) => void): Promise<TutorAnswer>;
   /**
    * Works out a lesson's red thread from every page of every source, before
    * the lesson starts. `onProgress` gets short notes on what it is thinking

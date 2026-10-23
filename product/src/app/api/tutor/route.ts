@@ -1,3 +1,7 @@
+import { forLearner } from "@/infrastructure/auth/routeGuard";
+import type { SharedExplanation } from "@/core/learning/learning";
+import { signAnswer } from "@/infrastructure/learning/receipts";
+import { learning } from "@/infrastructure/learning/server";
 import { AnswerParts } from "@/infrastructure/tutor/prompt/answerParts";
 import { composePrompt, PromptFileMissing, type TutorPrompt } from "@/infrastructure/tutor/prompt/composePrompt";
 import { availableModels, catalogue, tutorProviders } from "@/infrastructure/tutor/providers";
@@ -21,14 +25,14 @@ export const dynamic = "force-dynamic";
 const MAX_BODY_CHARS = 30_000_000;
 const MAX_QUESTION_CHARS = 20_000;
 
-export function GET() {
+export const GET = forLearner(() => {
   const body: TutorModelsResponse = {
     models: catalogue().map(({ id, label, description, available }) => ({ id, label, description, available })),
   };
   return Response.json(body, { headers: { "cache-control": "no-store" } });
-}
+});
 
-export async function POST(request: Request) {
+export const POST = forLearner(async (request, learner) => {
   const raw = await request.text();
   if (raw.length > MAX_BODY_CHARS) {
     return fail(413, "These sources are too long to send in one question. Leave some out of the chat and ask again.");
@@ -40,9 +44,12 @@ export async function POST(request: Request) {
     return fail(400, "The question couldn’t be read. Reload the page and ask again.");
   }
 
+  // Explanations that worked for other learners, for the tutor to adapt. Best effort.
+  const shared = await sharedFor(learner.id, payload);
+
   let prompt: TutorPrompt;
   try {
-    prompt = await composePrompt(payload);
+    prompt = await composePrompt(payload, shared);
   } catch (error) {
     console.error("[tutor] prompt:", error);
     return fail(500, error instanceof PromptFileMissing ? error.message : "The tutor’s prompt files couldn’t be read.");
@@ -66,14 +73,37 @@ export async function POST(request: Request) {
 
   const encoder = new TextEncoder();
   const parts = new AnswerParts(prompt.keys, prompt.steps);
+  const offered = shared.map((e) => e.id);
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (event: TutorStreamEvent) => controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      // Every text event, joined: what the receipt vouches for.
+      let said = "";
+      const send = (event: TutorStreamEvent) => {
+        if (event.type === "text") said += event.text;
+        controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      };
       for await (const event of provider.stream(model, prompt, request.signal)) {
         // The model's page and step markers become `part` and `step` events; see answerParts.ts.
-        if (event.type === "text") parts.push(event.text).forEach(send);
-        else if (event.type === "done") [...parts.flush(), event].forEach(send);
-        else send(event);
+        if (event.type === "text") {
+          parts.push(event.text).forEach(send);
+        } else if (event.type === "done") {
+          parts.flush().forEach(send);
+          const issuedAt = Date.now();
+          const receipt = signAnswer({
+            userId: learner.id,
+            sessionId: payload.sessionId,
+            threadId: payload.thread.id,
+            modelId: model.id,
+            question: payload.question,
+            said,
+            offered,
+            issuedAt,
+          });
+          if (receipt) send({ type: "receipt", receipt, issuedAt, offered, modelId: model.id });
+          send(event);
+        } else {
+          send(event);
+        }
       }
       controller.close();
     },
@@ -82,6 +112,23 @@ export async function POST(request: Request) {
   return new Response(body, {
     headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" },
   });
+});
+
+/**
+ * In a lesson, the concepts of the step the learner is on; elsewhere, those
+ * of the chat's latest explanation (ExplanationService decides). Only when
+ * the learner may be stuck: not for the lesson's closing turn.
+ */
+async function sharedFor(userId: string, p: TutorPayload): Promise<SharedExplanation[]> {
+  const services = learning();
+  if (!services || p.lesson?.move === "finish") return [];
+  const step = p.lesson ? p.lesson.plan.steps[p.lesson.position] : undefined;
+  return services.explanations
+    .sharedFor(userId, { sessionId: p.sessionId, threadId: p.thread.id, conceptIds: step?.conceptIds })
+    .catch((error) => {
+      console.warn("[learning] shared explanations:", error);
+      return [];
+    });
 }
 
 function fail(status: number, message: string) {
@@ -95,6 +142,7 @@ function parse(value: unknown): TutorPayload {
     typeof p === "object" &&
     p !== null &&
     (p.model === undefined || typeof p.model === "string") &&
+    typeof p.sessionId === "string" &&
     typeof p.question === "string" &&
     p.question.trim().length > 0 &&
     p.question.length <= MAX_QUESTION_CHARS &&

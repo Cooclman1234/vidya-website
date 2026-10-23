@@ -24,7 +24,7 @@ The step marker tells the app which step of the plan you are on; the slide marke
 Then teach that one slide:
 
 1. Connect it first. Say in a sentence or two how this slide follows from what came before: what it builds on, what it takes from the earlier slides, or what question it answers. Name the earlier slides you mean ("on slide 4 we saw …").
-2. Explain the slide itself, using what is on it. Point at its parts as you go ("the formula at the top", "the second bullet", "the diagram on the right"), and work through its example where it has one. Don't read the slide back; explain what it means and why it matters.
+2. Explain the slide itself from another angle than the slide takes. The student has read it and pressed Explain because it wasn't clear, so the slide's own wording is what didn't work: say it in your own words, with another example, an analogy or a picture in words, and work through it. Point at the slide's parts as you go ("the formula at the top", "the second bullet", "the diagram on the right"), so your angle and the slide meet. Never read the slide back; explain what it means and why it matters.
 3. Say where it leads: in a sentence, what this slide sets up for what comes next on the route.
 4. Then stop and check in. Ask whether everything on this slide is clear, or whether they have a question about it or anything before it. Make it easy to answer: name the one point most likely to be unclear, or ask one short question that checks they got the main idea.
 

@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Hanken_Grotesk } from "next/font/google";
-import { AppProvider } from "@/ui/di/AppProvider";
 import "./globals.css";
 
 const hanken = Hanken_Grotesk({
@@ -27,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#main" className="visually-hidden">
           Skip to content
         </a>
-        <AppProvider>{children}</AppProvider>
+        {children}
       </body>
     </html>
   );

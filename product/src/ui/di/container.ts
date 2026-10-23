@@ -1,3 +1,6 @@
+import type { AuthEvents, AuthUser } from "@vidya/auth";
+import { createBrowserSupabase, SupabaseAuth } from "@vidya/auth/browser";
+import { AccountService } from "@/application/AccountService";
 import { ChatService } from "@/application/ChatService";
 import { FolderService } from "@/application/FolderService";
 import { LessonService } from "@/application/LessonService";
@@ -13,16 +16,25 @@ import type { Session } from "@/core/session/Session";
 import { SourceCodec, sourceTypes } from "@/core/source/sourceTypes";
 import { sessionKinds } from "@/core/study/SessionKind";
 import { StudySessionCodec } from "@/core/study/StudySession";
+import { appSupabaseConfig } from "@/infrastructure/auth/config";
+import { SupabaseSession } from "@/infrastructure/auth/SupabaseSession";
 import { IndexedDbBlobStore, MemoryBlobStore } from "@/infrastructure/blobs/BlobStores";
-import { DemoSession } from "@/infrastructure/DemoSession";
-import {
-  StoredChatMessageRepository,
-  StoredSourceRepository,
-  StoredStudySessionRepository,
-} from "@/infrastructure/repositories/repositories";
-import { StoredRepository } from "@/infrastructure/repositories/StoredRepository";
+import { CachedBlobStore, SupabaseBlobStore } from "@/infrastructure/blobs/SupabaseBlobStore";
 import { ChangeBus } from "@/infrastructure/storage/ChangeBus";
 import { LocalStorageStore } from "@/infrastructure/storage/KeyValueStore";
+import {
+  folderShape,
+  messageShape,
+  planShape,
+  sessionShape,
+  sourceShape,
+  SupabaseChatMessageRepository,
+  SupabaseFolderRepository,
+  SupabaseLessonPlanRepository,
+  SupabaseSourceRepository,
+  SupabaseStudySessionRepository,
+} from "@/infrastructure/supabase/repositories";
+import { RemoteLearningLog } from "@/infrastructure/learning/RemoteLearningLog";
 import { RemoteTutor } from "@/infrastructure/tutor/RemoteTutor";
 import { SourceTextReader } from "@/infrastructure/tutor/SourceTextReader";
 
@@ -30,6 +42,10 @@ import { SourceTextReader } from "@/infrastructure/tutor/SourceTextReader";
 export interface AppContainer {
   /** The signed-in user. */
   session: Session;
+  /** Their name, and signing out. */
+  account: AccountService;
+  /** Signing in or out elsewhere, e.g. in another tab. */
+  authEvents: AuthEvents;
   feed: ChangeFeed;
   folders: FolderService;
   sources: SourceService;
@@ -42,38 +58,74 @@ export interface AppContainer {
 
 /**
  * The composition root: the one place that knows which implementation backs
- * each interface. To move to a server, replace the store/repositories here;
- * to work without the Claude API, swap RemoteTutor for OfflineTutor; to add
- * auth, replace DemoSession. Nothing else changes.
+ * each interface. Records live in Supabase Postgres and files in Supabase
+ * Storage, both as the signed-in learner (row-level security keeps them to
+ * their own); to work without the Claude API, swap RemoteTutor for
+ * OfflineTutor. Nothing else changes.
  */
-export function createAppContainer(): AppContainer {
-  const store = new LocalStorageStore("vidya");
+export function createAppContainer(user: AuthUser): AppContainer {
+  const db = createBrowserSupabase(appSupabaseConfig());
+  const auth = new SupabaseAuth(db);
   const feed = new ChangeBus();
-  const blobs: BlobStore =
-    typeof indexedDB === "undefined" ? new MemoryBlobStore() : new IndexedDbBlobStore();
+  const session = new SupabaseSession(user, feed);
 
-  const folderRepo = new StoredRepository("folders", store, new FolderCodec(folderKinds), feed);
-  const sourceRepo = new StoredSourceRepository("sources", store, new SourceCodec(sourceTypes), feed);
-  const sessionRepo = new StoredStudySessionRepository(
-    "sessions",
-    store,
+  // Files are kept in Storage; this browser keeps a copy of what it has read, per learner.
+  const cache: BlobStore =
+    typeof indexedDB === "undefined" ? new MemoryBlobStore() : new IndexedDbBlobStore(`vidya-files-${user.id}`);
+  const blobs = new CachedBlobStore(new SupabaseBlobStore(db, user.id), cache);
+
+  const folderRepo = new SupabaseFolderRepository(
+    db,
+    { table: "folders", shape: folderShape, topic: "folders", cascades: ["sources", "sessions", "messages", "plans"] },
+    new FolderCodec(folderKinds),
+    feed,
+  );
+  const sourceRepo = new SupabaseSourceRepository(
+    db,
+    { table: "sources", shape: sourceShape, topic: "sources", cascades: ["sessions"] },
+    new SourceCodec(sourceTypes),
+    feed,
+  );
+  const sessionRepo = new SupabaseStudySessionRepository(
+    db,
+    {
+      table: "sessions",
+      select: "*, session_sources(source_id, position)",
+      shape: sessionShape,
+      topic: "sessions",
+      cascades: ["messages", "plans"],
+    },
     new StudySessionCodec(sessionKinds),
     feed,
   );
-  // v2: messages belong to a session and a thread (v1 belonged to a lesson).
-  const messageRepo = new StoredChatMessageRepository("messages", store, new ChatMessageCodec(), feed, 2);
-  const planRepo = new StoredRepository("plans", store, new LessonPlanCodec(), feed);
+  const messageRepo = new SupabaseChatMessageRepository(
+    db,
+    { table: "messages", shape: messageShape, topic: "messages" },
+    new ChatMessageCodec(),
+    feed,
+  );
+  const planRepo = new SupabaseLessonPlanRepository(
+    db,
+    { table: "lesson_plans", key: "session_id", shape: planShape, topic: "plans" },
+    new LessonPlanCodec(),
+    feed,
+  );
 
-  const tutor = new RemoteTutor(new SourceTextReader(blobs));
+  // Small per-browser settings (the chosen model) stay in localStorage.
+  const store = new LocalStorageStore("vidya");
   const preferences = {
     get: (key: string) => store.read<string>(`pref:${key}`),
     set: (key: string, value: string) => store.write(`pref:${key}`, value),
   };
-  const chat = new ChatService(messageRepo, tutor, chatThreads, preferences);
-  const lessons = new LessonService(planRepo, tutor, chat);
-  const sources = new SourceService(sourceRepo, sessionRepo, blobs);
-  const studySessions = new StudySessionService(sessionRepo, folderRepo, sources, chat, lessons, sessionKinds);
-  const folders = new FolderService(folderRepo, sources, studySessions, folderKinds);
 
-  return { session: new DemoSession(), feed, folders, sources, studySessions, chat, lessons };
+  const tutor = new RemoteTutor(new SourceTextReader(blobs));
+  const learning = new RemoteLearningLog(feed);
+  const chat = new ChatService(messageRepo, tutor, chatThreads, preferences, learning);
+  const lessons = new LessonService(planRepo, tutor, chat, learning);
+  const sources = new SourceService(sourceRepo, blobs);
+  const studySessions = new StudySessionService(sessionRepo, folderRepo, sources, chat, sessionKinds);
+  const folders = new FolderService(folderRepo, sources, studySessions, folderKinds);
+  const account = new AccountService(auth, session);
+
+  return { session, account, authEvents: auth, feed, folders, sources, studySessions, chat, lessons };
 }

@@ -1,13 +1,20 @@
 import { ChatMessage } from "@/core/chat/ChatMessage";
 import type { ChatThread } from "@/core/chat/ChatThread";
-import type { SourceFocus, SourceLocation } from "@/core/chat/SourceFocus";
-import { TutorError, type LessonMove, type Tutor, type TutorAnswerPart, type TutorModel } from "@/core/chat/Tutor";
+import { describeLocation, type SourceFocus, type SourceLocation } from "@/core/chat/SourceFocus";
+import {
+  TutorError,
+  type AnswerReceipt,
+  type LessonMove,
+  type Tutor,
+  type TutorAnswerPart,
+  type TutorModel,
+} from "@/core/chat/Tutor";
 import type { Registry } from "@/core/shared/Registry";
 import type { Id } from "@/core/shared/types";
 import type { LessonPlan } from "@/core/lesson/LessonPlan";
 import type { Source } from "@/core/source/Source";
 import type { StudySession } from "@/core/study/StudySession";
-import type { ChatMessageRepository, Preferences } from "./ports";
+import type { ChatMessageRepository, LearningLog, Preferences } from "./ports";
 
 const MODEL_PREFERENCE = "tutor-model";
 
@@ -18,6 +25,7 @@ export class ChatService {
     private readonly tutor: Tutor,
     readonly threads: Registry<ChatThread>,
     private readonly preferences: Preferences,
+    private readonly learning: LearningLog,
   ) {}
 
   get tutorName(): string {
@@ -82,6 +90,12 @@ export class ChatService {
        * the tutor opens the lesson on its own.
        */
       learner?: string | null;
+      /**
+       * The page the learner has open, for the record of what the answer
+       * explained, when it isn't sent to the tutor as `focus` (a lesson's
+       * Explain turn teaches the step's slide without it).
+       */
+      seen?: SourceFocus | null;
     },
     onUpdate?: (soFar: readonly TutorAnswerPart[]) => void,
   ): Promise<TutorAnswerPart[] | null> {
@@ -100,24 +114,25 @@ export class ChatService {
     await this.reveal(p.session.id, thread.id);
 
     const said = p.learner === undefined ? question : p.learner;
+    let asked: ChatMessage | null = null;
     if (said) {
-      await this.messages.save(
-        ChatMessage.create({
-          ...base,
-          role: "learner",
-          body: said,
-          focus: focus && { sourceId: focus.sourceId, location: focus.location },
-          attached: attached.map((a) => ({ sourceId: a.source.id, location: a.location })),
-        }),
-      );
+      asked = ChatMessage.create({
+        ...base,
+        role: "learner",
+        body: said,
+        focus: focus && { sourceId: focus.sourceId, location: focus.location },
+        attached: attached.map((a) => ({ sourceId: a.source.id, location: a.location })),
+      });
+      await this.messages.save(asked);
     }
 
     let parts: TutorAnswerPart[];
+    let receipt: AnswerReceipt | null = null;
     /** Only a real answer is credited to the model; error notes aren't. */
     let answeredBy: string | undefined;
     let failed = false;
     try {
-      parts = await this.tutor.respond(
+      ({ parts, receipt } = await this.tutor.respond(
         {
           session: p.session,
           thread,
@@ -130,8 +145,8 @@ export class ChatService {
           lesson: p.lesson,
         },
         onUpdate,
-      );
-      answeredBy = p.modelId;
+      ));
+      answeredBy = receipt?.modelId ?? p.modelId;
     } catch (error) {
       const text =
         error instanceof TutorError ? error.message : "Something went wrong while answering. Try asking again.";
@@ -140,8 +155,7 @@ export class ChatService {
     }
 
     const now = Date.now();
-    await this.messages.saveMany(
-      parts.map((part, i) =>
+    const answer = parts.map((part, i) =>
         ChatMessage.create({
           ...base,
           role: "tutor",
@@ -153,9 +167,39 @@ export class ChatService {
           held: Boolean(p.lesson) && i > 0,
           createdAt: new Date(now + i),
         }),
-      ),
     );
+    await this.messages.saveMany(answer);
+
+    if (!failed && receipt) {
+      // Kept as an explanation if it explained something; in the background, best effort.
+      const seen = p.seen ?? focus;
+      const titles = new Map([...p.context, ...attached.map((a) => a.source)].map((s) => [s.id, s.title]));
+      const title = seen && titles.get(seen.sourceId);
+      void this.learning
+        .answered({
+          session: p.session,
+          threadId: thread.id,
+          question,
+          receipt,
+          messageIds: answer.map((m) => m.id),
+          questionMessageId: asked?.id ?? null,
+          page:
+            seen && title
+              ? {
+                  label: seen.location ? `${describeLocation(seen.location)} of “${title}”` : `“${title}”`,
+                  text: seen.text ?? "",
+                }
+              : null,
+          wentBack: Boolean(p.lesson) && parts.some((part) => part.step !== undefined && part.step < p.lesson!.plan.position),
+        })
+        .catch((error) => console.warn("[vidya] the turn wasn't recorded:", error));
+    }
     return failed ? null : parts;
+  }
+
+  /** The learner says whether an explanation helped ("That helped" / "Still unclear"). */
+  feedback(messageId: Id, helped: boolean): Promise<void> {
+    return this.learning.feedback(messageId, helped);
   }
 
   /**
@@ -170,9 +214,5 @@ export class ChatService {
     const shown = held.map((m) => m.shown());
     await this.messages.saveMany(shown);
     return shown;
-  }
-
-  clear(sessionId: Id): Promise<void> {
-    return this.messages.removeWhere((m) => m.sessionId === sessionId);
   }
 }

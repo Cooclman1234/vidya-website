@@ -28,6 +28,8 @@ tutor.md                    the main prompt, sent with every question
 | `modes/tutorial.md` | Tutorial |
 | `chats/main.md` | The lesson or tutorial chat |
 | `chats/notes.md` | The Extra notes chat |
+| `learning/shared.md` | With a question, when explanations that worked for other students are given to the tutor as examples (`<shared_explanations>`): how to use them |
+| `learning/judge.md` | After each answer, for a quick model: whether the answer explained something (what, for which trouble, how), and how the explanation before it landed |
 
 The file name is the mode's or chat's id in the code (`SessionKind.ts`,
 `ChatThread.ts`). A new mode or chat without a file here simply gets no
@@ -66,7 +68,7 @@ side or text placed off to the right all get a picture. The prompts tell the
 model to trust the picture where the extracted text is garbled.
 
 The browser works this out once per file and saves it next to the file
-(IndexedDB, key `<source id>:reading`): each page's text, whether it needs a
+(Supabase Storage, `<user id>/<source id>.reading.json`, with a copy in IndexedDB): each page's text, whether it needs a
 picture and why, and the picture's upload id. Pictures are JPEGs at most
 1280 px on the long side (about 1,200 tokens for a 16:9 slide), up to 150 per
 source and 500 per request; past that, the pages with the least text get

@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useApp } from "../di/AppProvider";
+import { useCurrentUser } from "../di/AppProvider";
+import { accountPath } from "../routes";
 import { Logo } from "./Logo";
 import s from "./TopBar.module.css";
 
@@ -16,8 +17,7 @@ export interface Crumb {
  * which is not set in the page column.
  */
 export function TopBar({ crumbs = [], full = false }: { crumbs?: readonly Crumb[]; full?: boolean }) {
-  const { session } = useApp();
-  const user = session.currentUser();
+  const user = useCurrentUser();
 
   return (
     <header className={s.bar}>
@@ -53,12 +53,12 @@ export function TopBar({ crumbs = [], full = false }: { crumbs?: readonly Crumb[
             </nav>
           )}
 
-          <div className={s.user}>
+          <Link href={accountPath()} className={s.user} aria-label={`${user.displayName}: your account`}>
             <span className={s.userName}>{user.displayName}</span>
             <span className={s.avatar} aria-hidden="true">
               {user.displayName.slice(0, 1).toUpperCase()}
             </span>
-          </div>
+          </Link>
         </div>
       </div>
     </header>
