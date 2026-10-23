@@ -339,6 +339,19 @@ a:hover {
   border-color: var(--accent-200);
 }
 
+/* The ghost button for the accent band: paper outline, filled on hover. */
+.btn--outline-invert {
+  background: transparent;
+  color: var(--paper);
+  border-color: rgba(243, 242, 242, 0.6);
+}
+
+.btn--outline-invert:hover {
+  background: var(--paper);
+  color: var(--accent-800);
+  border-color: var(--paper);
+}
+
 .btn-row {
   display: flex;
   gap: var(--s2);
@@ -375,7 +388,9 @@ a:hover {
   color: var(--paper);
 }
 
-.band a {
+/* Not buttons: `.band a` outranks `.btn--invert`, and would paint its paper
+   label onto its paper background. */
+.band a:not(.btn) {
   color: var(--paper);
 }
 

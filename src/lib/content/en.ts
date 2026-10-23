@@ -342,7 +342,7 @@ const faqs = [
   },
   {
     q: "Can I learn something that has no course behind it?",
-    a: "Not yet. Today Vidya works from a course folder. Learning a subject from nothing but its name is being built, and people on the waitlist hear about it first.",
+    a: "Not yet. Today Vidya works from a course folder. Learning a subject from nothing but its name is being built.",
   },
   {
     q: "How is this different from pasting the lecture into a chat?",
@@ -370,7 +370,7 @@ const faqs = [
   },
   {
     q: "What does it cost?",
-    a: "Pricing is not set yet. Everyone on the waitlist gets the first term free and is told the price before it starts, not after.",
+    a: "Pricing is not set yet. Everyone who signs up early gets the first term free and is told the price before it starts, not after.",
   },
 ];
 
@@ -431,6 +431,7 @@ const ui = {
   joined: "You're on the list",
   languageLabel: "Language",
   logIn: "Log in",
+  signUp: "Sign up",
 };
 
 /* -------------------------------------------------------------------------- */
@@ -477,7 +478,7 @@ const pages = {
       "What to hand Vidya, how it differs from a chat window, what happens to your material, and what it will cost.",
     eyebrow: "Questions",
     title: "The ones worth answering before you sign up.",
-    lede: "If yours is not here, it will be after you ask it. Everyone on the waitlist gets a reply from a person.",
+    lede: "If yours is not here, it will be after you ask it. Every question gets a reply from a person.",
     listSection: "Frequently asked",
   },
   notFound: {

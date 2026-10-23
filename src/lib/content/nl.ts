@@ -257,7 +257,7 @@ const nl: Content = {
     },
     {
       q: "Kan ik ook iets leren waar geen vak achter zit?",
-      a: "Nog niet. Op dit moment werkt Vidya vanuit een vakmap. Een onderwerp leren op niets dan zijn naam is in de maak, en wie op de wachtlijst staat hoort het als eerste.",
+      a: "Nog niet. Op dit moment werkt Vidya vanuit een vakmap. Een onderwerp leren op niets dan zijn naam is in de maak.",
     },
     {
       q: "Wat is het verschil met het college in een chat plakken?",
@@ -285,7 +285,7 @@ const nl: Content = {
     },
     {
       q: "Wat kost het?",
-      a: "De prijs staat nog niet vast. Iedereen op de wachtlijst krijgt het eerste blok gratis en hoort de prijs voordat het begint, niet erna.",
+      a: "De prijs staat nog niet vast. Iedereen die zich vroeg aanmeldt krijgt het eerste blok gratis en hoort de prijs voordat het begint, niet erna.",
     },
   ],
 
@@ -341,6 +341,7 @@ const nl: Content = {
     joined: "Je staat op de lijst",
     languageLabel: "Taal",
     logIn: "Inloggen",
+    signUp: "Account aanmaken",
   },
 
   pages: {
@@ -382,7 +383,7 @@ const nl: Content = {
         "Wat je Vidya geeft, waarin het verschilt van een chatvenster, wat er met je materiaal gebeurt en wat het gaat kosten.",
       eyebrow: "Vragen",
       title: "Die het waard zijn beantwoord te worden voordat je je aanmeldt.",
-      lede: "Staat die van jou er niet bij, dan staat hij er zodra je hem stelt. Iedereen op de wachtlijst krijgt antwoord van een mens.",
+      lede: "Staat die van jou er niet bij, dan staat hij er zodra je hem stelt. Elke vraag krijgt antwoord van een mens.",
       listSection: "Veelgestelde vragen",
     },
     notFound: {

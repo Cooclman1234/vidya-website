@@ -1,10 +1,11 @@
+import { Cta } from "./Cta";
 import { FoundationViz } from "./three/Viz";
 import { getContent, getLocale } from "@/lib/content";
 import { localePath } from "@/lib/locale";
 import s from "./Hero.module.css";
 
 export async function Hero() {
-  const { home, site } = await getContent();
+  const { home } = await getContent();
   const lang = await getLocale();
 
   return (
@@ -33,9 +34,7 @@ export async function Hero() {
 
         <div className={s.actions}>
           <div className="btn-row">
-            <a href="#start" className="btn btn--primary">
-              {site.ctaLabel}
-            </a>
+            <Cta />
             <a href={localePath(lang, "/how-it-works")} className="btn btn--ghost">
               {home.hero.secondaryCta}
             </a>

@@ -1,5 +1,7 @@
 import { Band } from "./Section";
+import { Cta } from "./Cta";
 import { WaitlistForm } from "./WaitlistForm";
+import { WAITLIST_OPEN } from "@/lib/app";
 import { getContent, getLocale } from "@/lib/content";
 import s from "./CtaBand.module.css";
 
@@ -192,17 +194,28 @@ export async function CtaBand({ id = "start" }: { id?: string }) {
           ))}
         </h2>
 
-        <div className={s.row}>
-          <CurledArrow className={`${s.arrow} ${s.arrowLeft}`} />
-          <WaitlistForm
-            waitlist={waitlist}
-            ctaLabel={site.ctaLabel}
-            joinedLabel={ui.joined}
-            lang={lang}
-            centered
-          />
-          <HookArrow className={`${s.arrow} ${s.arrowRight}`} />
-        </div>
+        {WAITLIST_OPEN ? (
+          <div className={s.row}>
+            <CurledArrow className={`${s.arrow} ${s.arrowLeft}`} />
+            <WaitlistForm
+              waitlist={waitlist}
+              ctaLabel={site.ctaLabel}
+              joinedLabel={ui.joined}
+              lang={lang}
+              centered
+            />
+            <HookArrow className={`${s.arrow} ${s.arrowRight}`} />
+          </div>
+        ) : (
+          /* The two arrows either side are drawn to land on the form's email
+             field, so they go with it; the pair in the corners stays. */
+          <>
+            <div className={`btn-row ${s.buttons}`}>
+              <Cta tone="accent" />
+            </div>
+            <p className={s.note}>{waitlist.note}</p>
+          </>
+        )}
       </div>
     </Band>
   );

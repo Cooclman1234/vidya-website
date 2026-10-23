@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./Logo";
-import { LOG_IN_URL } from "@/lib/app";
+import { LOG_IN_URL, SIGN_UP_URL, WAITLIST_OPEN } from "@/lib/app";
 import type { Content } from "@/lib/content/en";
 import { localePath, type Locale } from "@/lib/locale";
 import { LanguageMenu } from "./LanguageMenu";
@@ -51,15 +51,23 @@ export function Nav({
               );
             })}
             <LanguageMenu lang={lang} label={ui.languageLabel} />
-            {/* The product is a separate app on its own subdomain, so a plain link. */}
+            {/* The product is a separate app on its own subdomain, so plain links. */}
             {LOG_IN_URL && (
               <a href={LOG_IN_URL} className={s.link}>
                 {ui.logIn}
               </a>
             )}
-            <a href="#start" className="btn btn--primary">
-              {ctaLabel}
-            </a>
+            {WAITLIST_OPEN ? (
+              <a href="#start" className="btn btn--primary">
+                {ctaLabel}
+              </a>
+            ) : (
+              SIGN_UP_URL && (
+                <a href={SIGN_UP_URL} className="btn btn--primary">
+                  {ui.signUp}
+                </a>
+              )
+            )}
           </nav>
 
           <button
@@ -110,16 +118,28 @@ export function Nav({
             )}
 
             <div className={s.drawerCta}>
-              {/* An in-page anchor does not change the route, so the effect
-                  that closes on navigation never fires — close it by hand. */}
-              <a
-                href="#start"
-                className="btn btn--primary"
-                style={{ display: "block", width: "100%", textAlign: "center" }}
-                onClick={() => setOpen(false)}
-              >
-                {ctaLabel}
-              </a>
+              {WAITLIST_OPEN ? (
+                /* An in-page anchor does not change the route, so the effect
+                   that closes on navigation never fires — close it by hand. */
+                <a
+                  href="#start"
+                  className="btn btn--primary"
+                  style={{ display: "block", width: "100%", textAlign: "center" }}
+                  onClick={() => setOpen(false)}
+                >
+                  {ctaLabel}
+                </a>
+              ) : (
+                SIGN_UP_URL && (
+                  <a
+                    href={SIGN_UP_URL}
+                    className="btn btn--primary"
+                    style={{ display: "block", width: "100%", textAlign: "center" }}
+                  >
+                    {ui.signUp}
+                  </a>
+                )
+              )}
             </div>
           </div>
         </div>

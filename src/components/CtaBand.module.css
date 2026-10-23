@@ -101,3 +101,16 @@
     display: none;
   }
 }
+
+/* Sign up and Log in, in place of the form while the waitlist is closed. */
+.buttons {
+  justify-content: center;
+  margin-top: var(--s6);
+}
+
+/* The same line the form carries under its field, in the same muted paper. */
+.note {
+  margin: var(--s4) auto 0;
+  max-width: 52ch;
+  color: rgba(243, 242, 242, 0.7);
+}

@@ -3,7 +3,7 @@ import { Section } from "@/components/Section";
 import { Rule } from "@/components/Rule";
 import { Hero } from "@/components/Hero";
 import { CtaBand } from "@/components/CtaBand";
-import { WaitlistCta } from "@/components/WaitlistCta";
+import { Cta } from "@/components/Cta";
 import { AudienceCards, Compare, Eyebrow, NumberedRows, Split, Stats } from "@/components/UI";
 import { GraphViz, VIZ_HEIGHT } from "@/components/three/Viz";
 import { getContent, getLocale } from "@/lib/content";
@@ -62,7 +62,7 @@ export default async function HomePage() {
         </div>
 
         <div className="btn-row" style={{ marginTop: "var(--s6)" }}>
-          <WaitlistCta />
+          <Cta />
         </div>
       </Section>
 
@@ -110,7 +110,7 @@ export default async function HomePage() {
               </div>
             ))}
             <div className="btn-row">
-              <WaitlistCta />
+              <Cta />
               <Link
                 href={localePath(lang, "/how-it-works")}
                 className="btn btn--ghost"
@@ -131,7 +131,7 @@ export default async function HomePage() {
           <AudienceCards items={audiences} />
         </div>
         <div className="btn-row" style={{ marginTop: "var(--s5)" }}>
-          <WaitlistCta />
+          <Cta />
           <Link href={localePath(lang, "/for-anyone")} className="btn btn--ghost">
             {pages.home.seeAllThree}
           </Link>
@@ -161,7 +161,7 @@ export default async function HomePage() {
             </div>
 
             <div className="btn-row" style={{ marginTop: "var(--s6)" }}>
-              <WaitlistCta />
+              <Cta />
             </div>
           </Section>
         </>

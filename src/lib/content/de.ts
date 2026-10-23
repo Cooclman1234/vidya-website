@@ -309,7 +309,7 @@ const de: Content = {
     },
     {
       q: "Kann ich auch etwas lernen, hinter dem kein Kurs steht?",
-      a: "Noch nicht. Im Moment arbeitet Vidya mit einem Kursordner. Ein Thema allein aus seinem Namen zu lernen ist in Arbeit — wer auf der Warteliste steht, erfährt es zuerst.",
+      a: "Noch nicht. Im Moment arbeitet Vidya mit einem Kursordner. Ein Thema allein aus seinem Namen zu lernen ist in Arbeit.",
     },
     {
       q: "Worin unterscheidet sich das davon, die Vorlesung in einen Chat zu kopieren?",
@@ -337,7 +337,7 @@ const de: Content = {
     },
     {
       q: "Was kostet es?",
-      a: "Der Preis steht noch nicht fest. Alle auf der Warteliste bekommen das erste Semester kostenlos und erfahren den Preis, bevor es losgeht, nicht danach.",
+      a: "Der Preis steht noch nicht fest. Alle, die sich früh registrieren, bekommen das erste Semester kostenlos und erfahren den Preis, bevor es losgeht, nicht danach.",
     },
   ],
 
@@ -394,6 +394,7 @@ const de: Content = {
     joined: "Du stehst auf der Liste",
     languageLabel: "Sprache",
     logIn: "Anmelden",
+    signUp: "Registrieren",
   },
 
   pages: {
@@ -439,7 +440,7 @@ const de: Content = {
         "Was du Vidya gibst, worin es sich von einem Chatfenster unterscheidet, was mit deinem Material passiert und was es kosten wird.",
       eyebrow: "Fragen",
       title: "Die Fragen, die sich vor der Anmeldung lohnen.",
-      lede: "Wenn deine nicht dabei ist, ist sie es, sobald du sie stellst. Alle auf der Warteliste bekommen eine Antwort von einem Menschen.",
+      lede: "Wenn deine nicht dabei ist, ist sie es, sobald du sie stellst. Jede Frage bekommt eine Antwort von einem Menschen.",
       listSection: "Häufig gefragt",
     },
     notFound: {

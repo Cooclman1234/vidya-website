@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { SIGN_UP_URL, WAITLIST_OPEN } from "@/lib/app";
 import { getContent, getLocale } from "@/lib/content";
 import { localePath } from "@/lib/locale";
 
@@ -64,7 +65,11 @@ export async function Footer() {
                 {item.label}
               </Link>
             ))}
-            <a href="#start">{site.ctaLabel}</a>
+            {WAITLIST_OPEN ? (
+              <a href="#start">{site.ctaLabel}</a>
+            ) : (
+              SIGN_UP_URL && <a href={SIGN_UP_URL}>{ui.signUp}</a>
+            )}
           </nav>
         </div>
 
