@@ -17,9 +17,9 @@ export type Outcome = "understood" | "partly" | "not-understood";
 /**
  * What showed it: going on to the next step (understood); asking about it
  * again, or the tutor going back to an earlier slide (judged); the learner's
- * own "That helped / Still unclear"; a later question on the same concept.
+ * own "That helped / Still unclear".
  */
-export type OutcomeSignal = "next-step" | "follow-up" | "went-back" | "feedback" | "later-check";
+export type OutcomeSignal = "next-step" | "follow-up" | "went-back" | "feedback";
 
 export const EXPLANATION_STYLES = [
   "analogy",

@@ -7,7 +7,7 @@ It lives in `product/` inside the landing site's repository but is a separate ap
 ```bash
 npm --prefix ../auth install   # once: the sign-in package's own dependencies
 npm install
-npx supabase start             # the local Supabase (Docker), with both migrations applied
+npx supabase start             # the local Supabase (Docker), with every migration applied
 npm run dev                    # http://localhost:3100
 npm run typecheck
 npm run build
@@ -277,6 +277,7 @@ without.
 
 - `20261021000000_initial_schema.sql`: profiles; folders, sources, sessions (+ `session_sources`), messages, lesson plans; the concept tree and its links; explanations and their concepts and outcomes; characteristics; each learner's knowledge graph (`learner_concepts`); row-level security; the `sources` Storage bucket.
 - `20261023000000_learning_server.sql`: learners only read explanations, outcomes, characteristics, concepts and their knowledge graph; the server writes them (service role), so nothing a browser writes can reach the shared library or another learner's tutor. Plus `place_concept_path`, `link_concepts`, `find_explanations`, `rebuild_learner_concepts` (server only) and `learner_standing`.
+- `20261024000000_drop_later_check.sql`: outcome signals are a fixed list (`next-step`, `follow-up`, `went-back`, `feedback`); no `later-check`.
 
 Removing a folder removes its sources and sessions; a session, its messages and plan; a source, its place in sessions. Explanations, outcomes and characteristics stay (what was learnt isn't undone), and go with the account. Files in Storage don't cascade, so `SourceService` removes them.
 
@@ -293,7 +294,7 @@ Removing a folder removes its sources and sessions; a session, its messages and 
 
 Without `SUPABASE_SERVICE_ROLE_KEY` the tutor works as before and none of this is recorded.
 
-**Testing locally.** `npx supabase start` runs Supabase in Docker with both migrations; `npx supabase status` prints its URL and keys, and Mailpit (http://127.0.0.1:54324) catches the confirmation emails. `npx supabase db reset` starts the database again from the migrations; `npx supabase stop` stops it.
+**Testing locally.** `npx supabase start` runs Supabase in Docker with every migration; `npx supabase status` prints its URL and keys, and Mailpit (http://127.0.0.1:54324) catches the confirmation emails. `npx supabase db reset` starts the database again from the migrations; `npx supabase stop` stops it.
 
 **Going live.** Apply the migrations to the hosted project (GitHub integration, or `npx supabase link` then `npx supabase db push`), set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` where the app is deployed, and in Authentication → URL Configuration set the Site URL to the app's address and add `https://app.vidya.<domain>/auth/callback` to the redirect URLs. The deployment must include `../auth` (build from the repository, with `product` as the app's folder).
 
