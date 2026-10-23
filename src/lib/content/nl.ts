@@ -14,6 +14,11 @@ import type { Content } from "./en";
  *   natural phrase and is what is used throughout; "van de grond af aan"
  *   is closer to the literal image but reads heavier. If the brand line
  *   matters more than the flow, that is the one to swap.
+ *
+ * The product itself is in English for now, so its buttons are described
+ * here rather than named ("vraag om uitleg", not „Explain”), and the three
+ * session titles are translated. When the product gets Dutch labels, use the
+ * same words here.
  */
 const nl: Content = {
   site: {
@@ -21,7 +26,7 @@ const nl: Content = {
     tagline: "Leer alles vanaf de basis.",
     descriptor: "Een platform om kennis op te bouwen.",
     summary:
-      "Vidya brengt elk begrip in je college in kaart, zet ze op volgorde zodat niets vóór zijn basis komt, en legt ze stuk voor stuk uit in stappen die je verder kunt openklappen.",
+      "Vidya leest de colleges van je vak, zoekt uit waar elk college op voortbouwt, controleert wat je al weet, en legt het dia voor dia uit — met de dia voor je neus.",
     ctaLabel: "Op de wachtlijst",
     url: "https://vidya.study",
   },
@@ -29,7 +34,7 @@ const nl: Content = {
   nav: [
     { href: "/how-it-works", label: "Hoe het werkt" },
     { href: "/ground-up", label: "Vanaf de basis" },
-    { href: "/for-anyone", label: "Voor iedereen" },
+    { href: "/for-anyone", label: "Leervormen" },
     { href: "/questions", label: "Vragen" },
   ],
 
@@ -38,14 +43,14 @@ const nl: Content = {
       line: "Leer alles",
       // One chunk: "vanaf de basis." holds a single line at every width.
       lineAccentParts: ["vanaf de basis."],
-      lede: "Geef het een college, een hoofdstuk, een paper — of gewoon de naam van iets dat je wilt begrijpen. Vidya zoekt uit welke begrippen erbij horen en waar elk daarvan op rust, en legt ze dan op volgorde uit: beginnend bij wat je al weet, en met een controle of het zit voordat het verdergaat.",
-      note: "Eén prompt om te beginnen — geen basis om naar te vragen",
+      lede: "Zet de colleges van je vak in één map en open het college waar je nu bent. Vidya leest de hele map, zoekt uit waar dat college op voortbouwt, controleert of je dat al hebt, en legt het dan dia voor dia uit — met de dia voor je neus, in jouw tempo.",
+      note: "Geen prompt nodig — kies de dia's en begin",
       secondaryCta: "Zo legt het uit",
     },
     stats: [
       { figure: "2 uur", label: "College dat je miste" },
       { figure: "4 uur+", label: "Het terughalen uit de aantekeningen" },
-      { figure: "1", label: "Prompt die je moet schrijven", accent: true },
+      { figure: "0", label: "Prompts die je moet schrijven", accent: true },
       { figure: "0", label: "Basiskennis waar je om moet vragen", accent: true },
     ],
     statsEyebrow: "Het probleem",
@@ -67,17 +72,44 @@ const nl: Content = {
       right: {
         title: "Het aan Vidya geven",
         points: [
-          "Het hele college is in kaart voordat je een woord leest.",
-          "De basis komt eerst, ongevraagd.",
-          "Het vraagt waar je staat — je hoeft jezelf nooit uit te leggen.",
-          "De structuur blijft staan. Je keert terug naar een stap, niet naar een gesprek.",
+          "Het hele college is gepland voordat je een woord leest.",
+          "Waar het op voortbouwt wordt eerst gecontroleerd, ongevraagd.",
+          "De tutor ziet je dia al — je hoeft jezelf nooit uit te leggen.",
+          "Elk antwoord hangt aan zijn dia. Je keert terug naar een stap, niet naar een gesprek.",
         ],
       },
+    },
+    workstation: {
+      eyebrow: "De werkplek",
+      title: "Aan de ene kant je dia. Aan de andere je tutor.",
+      lede: "Elke sessie opent op hetzelfde gesplitste scherm: links het materiaal, rechts de chat. De tutor weet altijd op welke pagina je bent, dus je hoeft die nooit te beschrijven.",
+      points: [
+        {
+          n: "01",
+          title: "De dia blijft voor je",
+          body: "Pdf's en PowerPoint-presentaties openen pagina voor pagina, met de pagina's ervoor en erna in beeld en een balk om door te bladeren. Elke pagina is één miniatuur verderop.",
+        },
+        {
+          n: "02",
+          title: "Elke vraag neemt zijn pagina mee",
+          body: "De pagina op je scherm gaat mee met wat je vraagt, en elk antwoord is gemarkeerd met de dia waar het over gaat. De weergave bladert erheen terwijl de tutor praat, en de markering brengt je er later weer terug.",
+        },
+        {
+          n: "03",
+          title: "Eerst lezen, dan kiezen",
+          body: "Lees de dia zelf. Duidelijk? Door naar de volgende, zonder tutor. Niet duidelijk? Vraag om uitleg — die komt in korte berichten, één voor één, zo snel als jij doorklikt.",
+        },
+        {
+          n: "04",
+          title: "Een tweede chat voor zijpaden",
+          body: "Naast de chat van de les staat er een voor notities, met een eigen geschiedenis: een definitie, een samenvatting, nog een voorbeeld, zonder dat de les uit koers raakt.",
+        },
+      ],
     },
     strata: {
       eyebrow: "Het kernidee",
       title: "College niet begrepen? Vidya begint helemaal onderaan.",
-      lede: "Een begrip wordt pas uitgelegd als alles eronder houdt. Draai het model, klap een laag open en zie de uitleg naar beneden gaan in plaats van opzij.",
+      lede: "Voordat de les begint, zoekt Vidya uit waar het college op rust — in je eerdere colleges, of waar het meestal geleerd wordt — en controleert of je dat hebt. Draai het model om de lagen onder één begrip te zien.",
     },
   },
 
@@ -85,34 +117,34 @@ const nl: Content = {
     {
       n: "01",
       tag: "Erin",
-      title: "Jouw materiaal",
+      title: "Je vakmap",
       blurb:
-        "Dia's, aantekeningen, een opname, een hoofdstuk — of gewoon de naam van een onderwerp.",
-      long: "Geef maar wat je werkelijk hebt. Een om 2 uur 's nachts geëxporteerde diaset, een foto van andermans handschrift, een uur audio, een pdf-hoofdstuk, een repository. Vidya leest het pagina voor pagina en dia voor dia, zoals een docent het zou voorbereiden — en houdt de volgorde en de nadruk van jouw vak aan in plaats van er een samenvatting van zichzelf van te maken.",
+        "De dia's van deze week, de colleges ervoor, opgavenbladen en je eigen aantekeningen.",
+      long: "Maak een map voor het vak en zet er alles in: collegedia's en pdf's, opgavenbladen, je eigen aantekeningen. Vidya leest elke pdf en elke PowerPoint-presentatie pagina voor pagina en dia voor dia — de tekst, en een afbeelding van elke pagina die de tekst alleen niet draagt, zodat een diagram, een tabel of een gescande pagina niet verloren gaat. Elk bestand wordt één keer gelezen en bewaard.",
     },
     {
       n: "02",
-      tag: "Kaart",
-      title: "Elk begrip, op een rij",
+      tag: "Plan",
+      title: "De route, en waar die op rust",
       blurb:
-        "Een lijst van wat het materiaal leert, en van wat het stilzwijgend veronderstelt.",
-      long: "Intern worden twee lijsten opgebouwd. Op de eerste staat elk begrip dat het materiaal wil overbrengen. Op de tweede staat elke basis waar die begrippen op rusten — de notatie, het eerdere college, het resultaat dat in één zin werd afgedaan. Tussen die twee blijft niets waarvan het onderwerp afhangt buiten beeld. Er wordt nog niets uitgelegd: dit is de opname vooraf, niet de bouw.",
+        "De rode draad door de dia's, en alles wat het college stilzwijgend veronderstelt.",
+      long: "Voordat er iets wordt uitgelegd, plant Vidya de les. Het zoekt de rode draad door de dia's — waar het college naartoe wil en waarom elke dia er staat — en wat het college verwacht dat je al hebt. Die basis zoekt het in de rest van je vakmap, zodat een eerder college de plek wordt waar een gat gevuld wordt. Dia's die één animatie zijn, geëxporteerd als meerdere, worden herkend en als één uitgelegd. Terwijl het plant, zie je waar het mee bezig is.",
     },
     {
       n: "03",
-      tag: "Plaatsen",
+      tag: "Toets",
       title: "Waar je al staat",
       blurb:
-        "Het stelt je eerst vragen en ordent daarna alles rond jouw antwoorden.",
-      long: "Voordat er iets wordt uitgelegd, vraagt Vidya. Een korte reeks vragen over het onderwerp — en wat je ermee doet — laat zien waar jouw begrip werkelijk ophoudt, in plaats van dat er een startpunt voor je wordt aangenomen. Pas daarna worden de begrippen gesorteerd, zodat geen enkele vóór datgene komt waar hij op rust en alles wat je aantoonbaar al kunt uit het pad valt.",
+        "Open vragen over waar het college op voortbouwt, in je eigen woorden.",
+      long: "Dan vraagt Vidya. Eén open vraag voor alles waar het college op leunt — geen meerkeuze, je eigen woorden. Bij elk antwoord krijg je feedback: wat klopte, wat je moet verbeteren of aanvullen, met de eerdere dia waar het werd uitgelegd ernaast, of waar het meestal geleerd wordt als je map het niet heeft. Waar je onzeker was, gaat de tutor er later zorgvuldiger mee om.",
     },
     {
       n: "04",
       tag: "Uitleg",
-      title: "Stappen die opengaan",
+      title: "Dia voor dia, eerst zelf lezen",
       blurb:
-        "Elke stap gaat op verzoek een niveau dieper, zo ver omlaag als je nodig hebt.",
-      long: "Nu wordt er uitgelegd — en blijft het vragen. Elke stap kun je een niveau verder openklappen en dat gaat door tot het uitkomt bij iets dat je al hebt; en om de zoveel tijd wordt gecontroleerd of een stap zat voordat erop wordt voortgebouwd. Je blijft nooit hangen in doorvragen en krijgt nooit een muur van tekst — de diepte is er als je erop drukt, en weggeklapt als je dat niet doet.",
+        "Je leest elke dia eerst, en vraagt dan om uitleg of gaat verder.",
+      long: "Aan de ene kant de dia, aan de andere de tutor. Je leest elke dia zelf: is hij duidelijk, dan ga je verder; is hij dat niet, dan vraag je om uitleg. Die uitleg kiest een andere invalshoek dan de dia, wijst onderweg naar de onderdelen ervan, en komt in korte berichten die je één voor één opent. Vraag op elk moment wat je wilt — blijkt uit je vraag dat het gat op een eerdere dia zit, dan gaat het eerst daarheen terug. Op de laatste dia vertelt het het hele college opnieuw als één verhaal.",
     },
   ],
 
@@ -120,26 +152,26 @@ const nl: Content = {
     {
       n: "01",
       title: "Het leest het materiaal zoals een docent dat zou doen",
-      body: "Pagina voor pagina en dia voor dia, met de volgorde en de nadruk van jouw docent, in plaats van je vak tot een samenvatting van zichzelf om te bouwen.",
+      body: "Pagina voor pagina en dia voor dia, afbeeldingen inbegrepen, met de volgorde en de nadruk van jouw docent. De les volgt je dia's, in plaats van ze te vervangen door een samenvatting van zichzelf.",
     },
     {
       n: "02",
-      title: "Het schrijft op wat bedoeld werd, niet alleen wat er stond",
-      body: "Collegeaantekeningen slaan de stappen over die hardop werden gezegd, en die alleen werden verondersteld. Vidya vult ze aan en markeert ze, zodat je ziet welk deel van de dia kwam en welk deel uit het gat.",
+      title: "Het legt de dia uit, het leest hem niet voor",
+      body: "Als je om uitleg vraagt, heb je de dia al gelezen — de eigen formulering werkte dus niet. Vidya kiest een andere invalshoek, met een voorbeeld, een vergelijking of een uitgewerkte som, en wijst onderweg naar de onderdelen van de dia, zodat uitleg en dia elkaar vinden.",
     },
     {
       n: "03",
       title: "Het begint bij wat je al weet",
-      body: "Het vraagt voordat het uitlegt, en blijft vragen onderweg. Antwoord je goed, dan wordt een begrip niet meer uitgelegd; klap je een stap open die je niet volgde, dan gaat de uitleg verder omlaag, zonder dat je je plek in het materiaal kwijtraakt.",
+      body: "Het controleert waar het college op voortbouwt voordat het uitlegt, en daarna bepaal jij het tempo: een dia die je volgt, sla je over zonder tutor. Vraag je naar een dia die je niet volgt en zit het echte gat eerder, dan gaat het eerst terug naar die dia.",
     },
     {
       n: "04",
       title: "Het laat een structuur achter, geen transcript",
-      body: "Kom je een week later terug, dan land je bij een stap in een kaart, niet bij bericht vierhonderd in een gesprek. Wat je begreep blijft gemarkeerd. Wat je oversloeg ligt nog waar je het liet.",
+      body: "Elk antwoord is gemarkeerd met de dia waar het over gaat, en de les onthoudt bij welke stap van de route je bent. Kom je een week later terug, dan land je op een plek in het college, niet bij bericht vierhonderd in een gesprek.",
     },
   ],
 
-  materialOptional: "Materiaal optioneel — een onderwerpnaam is genoeg",
+  materialOptional: "Dit college, en de colleges ervoor",
 
   depthLevels: [
     {
@@ -177,75 +209,79 @@ const nl: Content = {
   groundUp: {
     eyebrow: "Vanaf de basis",
     title: "Elke uitleg heeft een bodem die je kunt bereiken.",
-    lede: "Waar het materiaal een basis veronderstelt, schuift Vidya die ertussen. Waar je hem al hebt, slaat Vidya hem over. Daal het model niveau voor niveau af en zie een uitleg oplossen in iets dat je al begrijpt.",
+    lede: "Elk college staat op eerdere colleges, en op dingen die niemand opschreef. Vidya zoekt uit waar een college op voortbouwt, controleert vóór de les of je dat hebt, en gaat weer omlaag zodra een vraag laat zien dat het gat lager ligt dan de dia voor je.",
     notes: [
       {
         title: "Omlaag, niet in het rond",
-        body: "Een chat herformuleert op dezelfde hoogte tot een formulering toevallig aankomt. Vidya gaat in plaats daarvan een niveau lager — een andere uitleg, een verdieping omlaag, elke keer dat je doordrukt.",
+        body: "Een chat herformuleert hetzelfde antwoord tot één formulering toevallig aankomt. Blijkt uit je vraag dat het gat bij een eerder idee zit, dan gaat Vidya terug naar de dia waar het werd uitgelegd, legt het vanaf daar uit en brengt je weer omhoog.",
       },
       {
-        title: "Jouw bodem, niet een algemene",
-        body: "Vidya onthoudt wat je aantoonbaar kunt en begint het volgende onderwerp daar. Het tweede onderwerp dat je meebrengt kost minder uitleg dan het eerste.",
+        title: "Uit je eigen vak",
+        body: "De basis die een college nodig heeft, zoekt Vidya eerst in je eerdere colleges, zodat een gat wordt gevuld vanaf de dia waar jouw vak het echt behandelde. Alleen als de map het niet heeft, zegt Vidya waar het meestal geleerd wordt.",
       },
       {
-        title: "Terug te volgen, beide kanten op",
-        body: "Elke ingevoegde laag is gemarkeerd als toevoeging. Alles wat uit jouw materiaal komt blijft gekoppeld aan de pagina waar het vandaan kwam.",
+        title: "Terug te volgen tot de dia",
+        body: "Elk deel van een uitleg is gemarkeerd met de dia waar het over gaat, en de weergave bladert erheen terwijl je leest. Je ziet altijd waar de tutor het over heeft, en kunt het naast je materiaal leggen.",
       },
     ],
   },
 
   audiences: [
     {
-      tag: "Voor een vak",
-      title: "Studie",
-      body: "Een college dat je miste, een opgavenblad waar je niet aan begint, een tentamen over drie weken. Vidya werkt met hetzelfde materiaal als je vak.",
+      tag: "Vidya leidt",
+      title: "Leer me het college",
+      body: "Vidya plant het college, controleert waar het op voortbouwt, en legt het dan dia voor dia uit als één samenhangend verhaal. Je leest elke dia eerst en vraagt om uitleg als hij niet duidelijk is.",
       detail:
-        "Upload de dia's van de week en de opname. Je krijgt het college zoals het gegeven werd, met de gesproken helft teruggeschreven en de veronderstelde helft eronder uitgelegd.",
+        "Voor het college dat je miste, of het college waar je bij zat en dat je niet volgde. Op de laatste dia vertelt Vidya het hele college opnieuw als één verhaal, zodat je weggaat met de rode draad en niet alleen met de dia's.",
     },
     {
-      tag: "Zonder programma",
-      title: "Alles wat je wilt leren",
-      body: "Noem een onderwerp zonder studieprogramma eraan. Vidya vindt de bronnen, bepaalt de volgorde en legt het je stap voor stap uit in plaats van een zoekresultaat terug te geven.",
+      tag: "Jij leidt",
+      title: "Zelf doorwerken",
+      body: "Lees het college op jouw manier, met de tutor naast de dia. Vraag het als je vastzit — het antwoord wijst je naar waar je materiaal het uitlegt, zodat je verder kunt lezen.",
       detail:
-        "„Ottomaans belastingbeleid.” „Hoe een compiler werkt.” „Van blad spelen.” Geen materiaal nodig — Vidya stelt de leesstof samen, zet die op volgorde en begint bij jouw bodem.",
+        "Om te herhalen, of voor een college dat je grotendeels volgt. De pagina waar je bent gaat mee met elke vraag, dus je hoeft nooit te beschrijven waar je naar kijkt.",
     },
     {
-      tag: "Op het werk",
-      title: "Werk dat je kreeg toegeschoven",
-      body: "Een codebase, een specificatie, een verordening, een vakgebied waar je net in bent gestapt. Vanaf de basis blijft vanaf de basis, wat het document ook is.",
+      tag: "Opgavenbladen",
+      title: "Werkcollege",
+      body: "Werk een opgavenblad door met een tutor die je de kleinste hint geeft die je verder helpt, niet het antwoord.",
       detail:
-        "Een norm van 400 pagina's heeft hetzelfde probleem als een college: hij is geschreven voor iemand die de andere 400 pagina's al heeft gelezen. Vidya vindt die veronderstelde lezer en bouwt jou naar hem toe.",
+        "Eerst vraagt hij wat je al hebt geprobeerd. Een volledige uitwerking krijg je pas als je erom vraagt of na een hint nog steeds vastzit — en dan met elke stap uitgelegd, zodat je de volgende opgave zelf kunt.",
     },
   ],
 
   faqs: [
     {
       q: "Wat geef ik het?",
-      a: "Wat je maar hebt: collegedia's, een scan van handgeschreven aantekeningen, een opname, een hoofdstuk uit een boek, een paper, een repository. Heb je niets dan een onderwerp, geef dan het onderwerp — Vidya stelt de bronnen zelf samen.",
+      a: "Een vakmap: collegedia's als pdf of PowerPoint, opgavenbladen en je eigen aantekeningen. Gescande of handgeschreven pagina's werken als pdf, omdat een pagina met afbeeldingen of zonder kopieerbare tekst als afbeelding wordt gelezen. Links kun je ook in de map zetten, maar Vidya kan ze nog niet openen, en opnames worden nog niet ondersteund.",
+    },
+    {
+      q: "Kan ik ook iets leren waar geen vak achter zit?",
+      a: "Nog niet. Op dit moment werkt Vidya vanuit een vakmap. Een onderwerp leren op niets dan zijn naam is in de maak, en wie op de wachtlijst staat hoort het als eerste.",
     },
     {
       q: "Wat is het verschil met het college in een chat plakken?",
-      a: "Een chat beantwoordt de vraag die je wist te stellen. Vidya zoekt uit wat er uitgelegd moet worden en in welke volgorde, vraagt jou waar je al staat, en legt dan alles uit — ook de basis waarvan je niet had geweten dat je ernaar moest vragen. De vragen komen van hem, niet van jou.",
+      a: "Een chat beantwoordt de vraag die je wist te stellen. Vidya zoekt de route door het college uit en waar het op voortbouwt, vraagt jou waar je al staat, en legt het dan uit met de dia voor je neus — ook de basis waarvan je niet had geweten dat je ernaar moest vragen. De vragen komen van Vidya, niet van jou.",
     },
     {
       q: "Wat betekent „vanaf de basis” in de praktijk?",
-      a: "Elke stap van een uitleg kun je een niveau verder openklappen, en dat gaat door tot het uitkomt bij iets dat je al hebt. Het startpunt van het college geldt als het midden van het verhaal, niet als het begin.",
+      a: "Voordat een college wordt uitgelegd, zoekt Vidya uit waar het op voortbouwt, controleert of je dat hebt, en wijst je de eerdere dia waar je vak het behandelde. Tijdens de les brengt een vraag die een dieper gat laat zien je eerst terug naar die dia. Het startpunt van het college geldt als het midden van het verhaal, niet als het begin.",
     },
     {
       q: "Weet het wat ik al begrijp?",
-      a: "Het komt erachter door te vragen. Een korte reeks vragen plaatst je voordat er iets wordt uitgelegd, en onderweg blijft het controleren — een begrip dat je al aankunt wordt dus niet meer uitgelegd. Het volgende onderwerp begint op dat niveau in plaats van bij nul.",
+      a: "Het komt erachter door te vragen. Voor een les beantwoord je open vragen over waar het college op voortbouwt, en waar je onzeker was gaat de tutor zorgvuldiger te werk. Daarna bepaal jij het tempo: een dia die je volgt, sla je over zonder tutor.",
     },
     {
       q: "Verzint het dingen die mijn docent niet heeft gezegd?",
-      a: "Het vult de tussenstappen aan die een college impliciet laat, en markeert ze als toevoeging in plaats van ze door de dia's te mengen. Alles wat uit jouw materiaal komt blijft te herleiden tot de pagina waar het vandaan kwam.",
+      a: "Het legt uit in eigen woorden en met eigen voorbeelden — daarvoor vraag je om uitleg. Maar elk deel van een uitleg is gemarkeerd met de dia waar het over gaat, zodat je het altijd naast je materiaal kunt leggen, en je dia's worden nooit herschreven.",
     },
     {
-      q: "Hoe lang duurt het verwerken van een college?",
-      a: "Een diaset is een kwestie van minuten. Een uur audio duurt langer, omdat het transcript als materiaal wordt gelezen en niet doorgebladerd. Je hoort bij welke stap het is, in plaats van naar een balk te kijken.",
+      q: "Hoe lang duurt het voorbereiden van een college?",
+      a: "Het lezen van de dia's duurt seconden, en elk bestand wordt maar één keer gelezen. Het plannen van een lang college — ruim honderd dia's met eerdere colleges in de map — duurt ongeveer vijf minuten. Ondertussen hoor je waar het mee bezig is, in plaats van naar een balk te kijken.",
     },
     {
       q: "Blijft mijn materiaal privé?",
-      a: "Je uploads zijn van jou. Ze worden gebruikt om jou uitleg te geven en niet om gedeelde modellen te trainen. Je kunt een onderwerp en het bronmateriaal samen en definitief verwijderen.",
+      a: "Je bestanden zijn van jou: alleen jij kunt ze openen, en ze worden niet gebruikt om modellen te trainen. Om je les te geven stuurt Vidya de pagina's die je bestudeert naar Claude, het AI-model van Anthropic. Een uitleg die één student hielp, kan aangepast een ander helpen — maar je bestanden en je antwoorden blijven van jou. Verwijder je een vakmap, dan gaan de bestanden mee.",
     },
     {
       q: "Wat kost het?",
@@ -310,34 +346,35 @@ const nl: Content = {
   pages: {
     home: {
       statsSection: "Wat bijwerken kost",
-      audiencesEyebrow: "Niet alleen voor colleges",
+      workstationSection: "De werkplek",
+      audiencesEyebrow: "Drie manieren van leren",
       seeAllThree: "Bekijk alle drie",
       howItWorksInFull: "Hoe het werkt, volledig",
     },
     howItWorks: {
       metaDescription:
-        "Vier stappen: je materiaal gaat erin, elk begrip en de basis eronder worden op een rij gezet, vragen bepalen wat je al weet, en elk begrip wordt uitgelegd in stappen die opengaan.",
+        "Vier stappen: je vakmap wordt gelezen, het college wordt gepland samen met alles waar het op voortbouwt, open vragen toetsen wat je al weet, en het wordt dia voor dia uitgelegd met de dia voor je neus.",
       eyebrow: "Hoe het werkt",
       titleLines: ["Van wat je aanlevert", "naar wat je begrijpt."],
-      lede: "Vier stappen. Onderweg wordt niets nieuws verzonnen: het materiaal wordt gelezen, afgezet tegen alles wat het stilzwijgend veronderstelt, naast jouw voorkennis gelegd, en je daarna stap voor stap teruggegeven als uitleg.",
+      lede: "Vier stappen, van een map vol dia's naar een college dat je zelf zou kunnen uitleggen: gelezen, gepland, getoetst aan wat je al weet, en dia voor dia uitgelegd, in jouw tempo.",
       stagesSection: "De vier stappen",
       principlesEyebrow: "Wat het wel en niet doet",
     },
     groundUp: {
       metaTitle: "Vanaf de basis",
       metaDescription:
-        "Elke uitleg heeft een bodem die je kunt bereiken. Klap een stap open en het gaat een niveau omlaag, niet een herformulering opzij.",
+        "Elk college staat op eerdere colleges. Vidya zoekt uit waar het op voortbouwt, controleert of je dat hebt, en gaat weer omlaag als het gat lager ligt dan de dia.",
       modelSection: "Het dieptemodel",
     },
     forAnyone: {
-      metaTitle: "Voor iedereen",
+      metaTitle: "Leervormen",
       metaDescription:
-        "Studie, een onderwerp zonder programma, of een document dat je op je werk kreeg toegeschoven — vanaf de basis blijft vanaf de basis.",
-      eyebrow: "Niet alleen voor colleges",
-      title: "Drie soorten materiaal. Eén behandeling.",
-      lede: "Het maakt Vidya niet uit in welke vorm het materiaal binnenkomt. Dia's, een kale onderwerpnaam of vierhonderd pagina's specificatie gaan allemaal door dezelfde poort en komen op volgorde uitgelegd terug, stap voor stap.",
-      modelSection: "Materiaal erin, uitleg eruit",
-      listEyebrow: "Waar mensen beginnen",
+        "Laat Vidya het college uitleggen als één verhaal, werk het zelf door met een tutor naast de dia, of werk een opgavenblad af met hints vóór antwoorden.",
+      eyebrow: "Drie manieren van leren",
+      title: "Eén vakmap. Drie routes erdoorheen.",
+      lede: "Elke sessie begint bij de dia's in je vakmap. Wat verschilt is wie leidt: Vidya legt het college uit als één verhaal, jij leest zelf met een tutor naast je, of jullie werken een opgavenblad door — hints vóór antwoorden.",
+      modelSection: "Vakmap erin, uitgelegd naast de dia",
+      listEyebrow: "Je kiest als je een sessie start",
     },
     questions: {
       metaTitle: "Vragen",
@@ -371,23 +408,23 @@ const nl: Content = {
       ],
     },
     lattice: {
-      title: "Eén set materiaal, vier ordeningen",
+      title: "Eén college, vier stappen",
       pickHint: "Kies een stap",
     },
     strata: {
       title: "De stapel, van het begrip omlaag tot jouw bodem",
-      interactiveTitle: "Klap het niveau voor niveau open",
-      touchedHint: "Klap een niveau open, of klik een laag aan",
-      deeper: "Eén niveau dieper",
+      interactiveTitle: "Kijk onder een begrip, niveau voor niveau",
+      touchedHint: "Ga een niveau omlaag, of klik een laag aan",
+      deeper: "Toon het niveau eronder",
       collapse: "Terug naar het begrip",
       atFloor: "Basis bereikt",
       depthOf: "Niveau {n} van {of}",
     },
     converge: {
-      title: "Wat je het ook geeft, de behandeling is dezelfde",
-      sources: ["Dia's & aantekeningen", "Een onderwerpnaam", "Specificatie of code"],
+      title: "Alles in de vakmap, op dezelfde manier gelezen",
+      sources: ["Collegedia's", "Opgavenbladen", "Je aantekeningen"],
       gate: "Vidya",
-      output: "Op volgorde uitgelegd",
+      output: "Uitgelegd naast de dia",
     },
   },
 };

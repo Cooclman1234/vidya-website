@@ -33,7 +33,17 @@ import type { Content } from "./en";
  *
  * Strings marked `your wording` came from you and are kept to the character;
  * everything around them was rewritten to sit with them rather than the other
- * way round.
+ * way round. Three of them had to go when the copy was brought in line with
+ * the product, because they promised what it does not do yet: the hero lede
+ * (learning from a bare topic name), stage 04's blurb (steps that open one
+ * level deeper) and the second audience card (a subject with no syllabus).
+ * Their replacements are marked `replaced your wording` — rewrite them in your
+ * own words if they do not sound like you.
+ *
+ * The product itself is in English for now, so its buttons are described
+ * here rather than named ("lässt sie dir erklären", not „Explain“), and the
+ * three session titles are translated. When the product gets German labels,
+ * use the same words here.
  *
  * Typed `Content`, so a key that is missing or renamed in en.ts fails the
  * build here rather than rendering English inside a German sentence.
@@ -43,10 +53,8 @@ const de: Content = {
     name: "Vidya.",
     tagline: "Lerne alles von Grund auf.",
     descriptor: "Eine Plattform, um Wissen aufzubauen.",
-    /* The old version said "erfasst jeden Begriff ... ordnet sie", a singular
-       antecedent with a plural pronoun. Plural throughout fixes it. */
     summary:
-      "Vidya erfasst alle Konzepte deiner Vorlesung, ordnet sie so, dass keines vor seinem Fundament steht, und erklärt eines nach dem anderen in Schritten, die du weiter aufklappen kannst.",
+      "Vidya liest die Vorlesungen deines Kurses, findet heraus, worauf jede aufbaut, prüft, was du schon weißt, und erklärt sie dir Folie für Folie — mit der Folie vor Augen.",
     ctaLabel: "Auf die Warteliste",
     url: "https://vidya.study",
   },
@@ -54,7 +62,7 @@ const de: Content = {
   nav: [
     { href: "/how-it-works", label: "Wie es funktioniert" },
     { href: "/ground-up", label: "Von Grund auf" },
-    { href: "/for-anyone", label: "Für alle" },
+    { href: "/for-anyone", label: "Lernwege" },
     { href: "/questions", label: "Fragen" },
   ],
 
@@ -63,18 +71,15 @@ const de: Content = {
       line: "Lerne alles",
       // One chunk: "von Grund auf." holds a single line at every width.
       lineAccentParts: ["von Grund auf."],
-      // your wording
-      lede: "Gib eine Vorlesung, ein Kapitel, eine Abhandlung ein — oder einfach nur den Namen von etwas, das du verstehen möchtest. Vidya erarbeitet alle damit verbundenen Konzepte und deren Grundlagen und erklärt sie dann der Reihe nach: Ausgehend von dem, was du bereits weißt, und indem es überprüft, ob du es verstanden hast, bevor es weitergeht.",
-      /* "keine Grundlagen erfragen" was a literal fold of the English and read
-         as an instruction not to ask. The promise is the opposite: you never
-         have to. */
-      note: "Ein Prompt zum Start — nach Grundlagen fragst du nie",
+      // replaced your wording
+      lede: "Leg die Vorlesungen deines Kurses in einen Ordner und öffne die, bei der du gerade bist. Vidya liest den ganzen Ordner, findet heraus, worauf diese Vorlesung aufbaut, prüft, ob du das schon kannst, und erklärt sie dir dann Folie für Folie — mit der Folie vor Augen, in deinem Tempo.",
+      note: "Kein Prompt nötig — Folien wählen und loslegen",
       secondaryCta: "So wird unterrichtet",
     },
     stats: [
       { figure: "2 Std.", label: "Verpasste Vorlesung" },
       { figure: "4 Std.+", label: "Nacharbeiten aus den Notizen" },
-      { figure: "1", label: "Prompt, den du schreiben musst", accent: true },
+      { figure: "0", label: "Prompts, die du schreiben musst", accent: true },
       { figure: "0", label: "Grundlagen, nach denen du fragen musst", accent: true },
     ],
     statsEyebrow: "Das Problem",
@@ -105,14 +110,41 @@ const de: Content = {
            paired and keep the counts equal — the argument is made by the two
            lists reading across, not down. */
         points: [
-          "Die ganze Vorlesung ist erfasst, bevor du ein Wort liest.",
-          "Grundlagen kommen zuerst, ungefragt.",
+          "Die ganze Vorlesung ist geplant, bevor du ein Wort liest.",
+          "Was sie voraussetzt, wird zuerst geprüft, ungefragt.",
           // your wording
           "Es erkennt, wo dein Wissensstand liegt — du musst dich nicht erklären und konstant nachfragen.",
           // your wording
           "Die Struktur bleibt erhalten. Man kehrt zu einem Schritt zurück, nicht zu einem Thread.",
         ],
       },
+    },
+    workstation: {
+      eyebrow: "Der Arbeitsplatz",
+      title: "Auf der einen Seite deine Folie. Auf der anderen dein Tutor.",
+      lede: "Jede Sitzung öffnet sich auf demselben geteilten Bildschirm: links das Material, rechts der Chat. Vidya weiß immer, auf welcher Seite du gerade bist — du musst sie nie beschreiben.",
+      points: [
+        {
+          n: "01",
+          title: "Die Folie bleibt vor dir",
+          body: "PDFs und PowerPoint-Foliensätze öffnen sich Seite für Seite, die Nachbarseiten im Blick und eine Leiste zum Durchblättern. Jede Seite ist nur eine Miniatur entfernt.",
+        },
+        {
+          n: "02",
+          title: "Jede Frage nimmt ihre Seite mit",
+          body: "Die Seite auf dem Bildschirm geht mit deiner Frage mit, und jede Antwort ist mit der Folie markiert, um die es geht. Die Ansicht blättert dorthin, während Vidya erklärt, und die Markierung bringt dich später wieder hin.",
+        },
+        {
+          n: "03",
+          title: "Erst lesen, dann entscheiden",
+          body: "Du liest die Folie selbst. Klar? Weiter zur nächsten, ganz ohne Tutor. Unklar? Lass sie dir erklären — in kurzen Nachrichten, eine nach der anderen, so schnell du weiterklickst.",
+        },
+        {
+          n: "04",
+          title: "Ein zweiter Chat für Nebenbei-Fragen",
+          body: "Neben dem Chat der Lektion liegt ein zweiter für Notizen, mit eigenem Verlauf: eine Definition, eine Zusammenfassung, ein weiteres Beispiel, ohne die Lektion aus der Spur zu bringen.",
+        },
+      ],
     },
     strata: {
       eyebrow: "Der Kerngedanke",
@@ -130,38 +162,36 @@ const de: Content = {
       // your wording
       title: "Dein Material hinzufügen",
       blurb:
-        "Folien, Notizen, eine Aufnahme, ein Kapitel — oder einfach der Name eines Themas.",
+        "Die Folien dieser Woche, die Vorlesungen davor, Übungsblätter und deine eigenen Notizen.",
       /* "Foliendeck" was the English word wearing a German coat; "Foliensatz"
          is what anyone at a German university actually says. */
-      long: "Was du wirklich hast, reicht. Ein um 2 Uhr nachts exportierter Foliensatz, ein Foto von fremder Handschrift, eine Stunde Audio, ein PDF-Kapitel, ein Repository. Vidya liest es Seite für Seite und Folie für Folie, so wie ein Dozent es vorbereiten würde — und behält die Reihenfolge und die Gewichtung deiner Vorlesung bei, statt sie zu einer Zusammenfassung ihrer selbst umzubauen.",
+      long: "Leg einen Ordner für den Kurs an und pack alles hinein: Foliensätze und PDFs der Vorlesungen, Übungsblätter, deine eigenen Notizen. Vidya liest jedes PDF und jeden PowerPoint-Foliensatz Seite für Seite und Folie für Folie — den Text, und von jeder Seite, die der Text allein nicht trägt, ein Bild. So geht kein Diagramm, keine Tabelle und keine eingescannte Seite verloren. Jede Datei wird einmal gelesen und behalten.",
     },
     {
       n: "02",
-      tag: "Karte",
-      title: "Jedes Konzept, aufgelistet",
+      tag: "Plan",
+      title: "Der Weg, und worauf er steht",
       // your wording
       blurb:
         "Intern werden zwei Listen erstellt. Eine, die in der Vorlesung gelehrt wird und eine, die das Wissen schon erwartet.",
-      /* Opens on the first list rather than re-announcing the two, which the
-         blurb directly above has just done. */
-      long: "Auf der ersten Liste steht jedes Konzept, das das Material vermitteln will. Auf der zweiten jedes Fundament, auf dem diese Konzepte stehen — die Notation, die frühere Vorlesung, das in einem Nebensatz abgehandelte Ergebnis. Zwischen beiden bleibt nichts unerfasst, worauf das Thema aufbaut. Erklärt wird noch nichts: Das hier ist die Bestandsaufnahme vor dem Bau.",
+      long: "Bevor irgendetwas erklärt wird, plant Vidya die Lektion: den roten Faden durch die Folien — wohin die Vorlesung will und warum jede Folie da ist — und das, was die Vorlesung bei dir schon voraussetzt. Diese Fundamente sucht Vidya im Rest deines Kursordners, sodass eine frühere Vorlesung zu dem Ort wird, an dem eine Lücke geschlossen wird. Folien, die eine als mehrere Seiten exportierte Animation sind, werden erkannt und als eine erklärt. Während der Planung siehst du, woran Vidya gerade arbeitet.",
     },
     {
       n: "03",
-      tag: "Verorten",
+      tag: "Prüfen",
       title: "Wo du schon stehst",
       // your wording
       blurb: "Vidya stellt dir erst Fragen und ordnet deinen Wissensstand ein.",
-      long: "Bevor irgendetwas erklärt wird, fragt Vidya. Ein paar Fragen zum Thema — und was du daraus machst — zeigen, wo dein Verständnis tatsächlich aufhört, statt dir einen Startpunkt zu unterstellen. Erst danach werden die Konzepte sortiert, sodass keines vor seinem Fundament kommt und alles, was du nachweislich schon kannst, aus dem Weg fällt.",
+      long: "Dann fragt Vidya. Eine offene Frage zu allem, worauf sich die Vorlesung stützt — keine Auswahlantworten, deine eigenen Worte. Zu jeder Antwort bekommst du Feedback: was stimmte, was zu korrigieren oder zu ergänzen ist, und daneben die frühere Folie, auf der es erklärt wurde — oder wo man es üblicherweise lernt, wenn dein Ordner es nicht hat. Wo du unsicher warst, geht Vidya später besonders sorgfältig vor.",
     },
     {
       n: "04",
       tag: "Lehren",
-      title: "Schritte, die sich öffnen",
-      // your wording
+      title: "Folie für Folie, erst lesen",
+      // replaced your wording
       blurb:
-        "Jeder Schritt geht auf Wunsch eine Ebene tiefer, so weit hinunter, wie du es brauchst. Alle Grundlagen werden dir beigebracht.",
-      long: "Jetzt wird unterrichtet — und weiter gefragt. Jeder Schritt lässt sich eine Ebene weiter aufklappen und geht so lange hinunter, bis er bei etwas ankommt, das du schon hast; und immer wieder wird geprüft, ob ein Schritt saß, bevor darauf aufgebaut wird. Du hängst nie im Nachfragen fest und bekommst nie eine Textwand — Tiefe ist da, wenn du nachdrückst, und weggeklappt, wenn nicht.",
+        "Du liest jede Folie zuerst und lässt sie dir dann erklären oder gehst weiter.",
+      long: "Auf der einen Seite die Folie, auf der anderen der Tutor. Jede Folie liest du zuerst selbst: Ist sie klar, gehst du weiter; ist sie es nicht, lässt du sie dir erklären. Die Erklärung nimmt einen anderen Blickwinkel als die Folie, zeigt dabei auf ihre Teile und kommt in kurzen Nachrichten, die du nacheinander aufrufst. Frag jederzeit — zeigt deine Frage, dass die Lücke auf einer früheren Folie liegt, geht Vidya erst dorthin zurück. Auf der letzten Folie erzählt Vidya die ganze Vorlesung noch einmal als eine Geschichte.",
     },
   ],
 
@@ -169,28 +199,28 @@ const de: Content = {
     {
       n: "01",
       title: "Vidya liest das Material wie ein Dozent",
-      body: "Seite für Seite und Folie für Folie, mit der Reihenfolge und Gewichtung deines Dozenten, statt deine Vorlesung zu einer Zusammenfassung ihrer selbst umzubauen.",
+      body: "Seite für Seite und Folie für Folie, Bilder eingeschlossen, mit der Reihenfolge und Gewichtung deines Dozenten. Die Lektion folgt deinen Folien, statt sie durch eine Zusammenfassung ihrer selbst zu ersetzen.",
     },
     {
       n: "02",
-      title: "Es schreibt auf, was gemeint war, nicht nur, was dastand",
-      body: "Vorlesungsnotizen lassen die Schritte aus, die laut gesagt wurden — und die, die nur vorausgesetzt waren. Vidya ergänzt sie und kennzeichnet die Ergänzung, damit du siehst, welcher Teil von der Folie kam und welcher aus der Lücke.",
+      title: "Vidya erklärt die Folie, statt sie vorzulesen",
+      body: "Wenn du nach einer Erklärung fragst, hast du die Folie schon gelesen — ihre eigene Formulierung hat also nicht gereicht. Vidya nimmt einen anderen Blickwinkel, mit einem Beispiel, einer Analogie oder einer durchgerechneten Aufgabe, und zeigt dabei auf die Teile der Folie, damit Erklärung und Folie zusammenkommen.",
     },
     {
       n: "03",
       title: "Es beginnt bei dem, was du schon weißt",
-      body: "Vidya fragt, bevor es erklärt, und fragt unterwegs weiter. Antwortest du sicher, wird ein Konzept nicht mehr erklärt; klappst du einen Schritt auf, dem du nicht folgen konntest, geht die Erklärung weiter nach unten, ohne dass du deine Stelle im Material verlierst.",
+      body: "Vidya prüft, worauf die Vorlesung aufbaut, bevor es unterrichtet — danach bestimmst du das Tempo: Eine Folie, der du folgst, überspringst du ohne Tutor. Fragst du zu einer, der du nicht folgst, und liegt die eigentliche Lücke früher, geht Vidya zuerst zu dieser Folie zurück.",
     },
     {
       n: "04",
       /* "Protokoll" is minutes of a meeting. What the reader is being promised
          they will not get back is a chat log. */
       title: "Es hinterlässt eine Struktur, keinen Chatverlauf",
-      body: "Wenn du eine Woche später zurückkommst, landest du bei einem Schritt in einer Karte, nicht bei Nachricht vierhundert in einem Chatverlauf. Was du verstanden hast, bleibt markiert. Was du übersprungen hast, liegt noch da, wo du es gelassen hast.",
+      body: "Jede Antwort ist mit der Folie markiert, um die es geht, und die Lektion merkt sich, bei welchem Schritt du bist. Kommst du eine Woche später zurück, landest du an einer Stelle in der Vorlesung, nicht bei Nachricht vierhundert in einem Chatverlauf.",
     },
   ],
 
-  materialOptional: "Material optional — ein Themenname genügt",
+  materialOptional: "Diese Vorlesung und die davor",
 
   depthLevels: [
     {
@@ -230,80 +260,80 @@ const de: Content = {
   groundUp: {
     eyebrow: "Von Grund auf",
     title: "Jedes Konzept hat ein Fundament.",
-    lede: "Jedes Konzept setzt ein Fundament voraus, und ein Teil davon steht nirgends in deinem Material. Vidya findet diese verborgenen Fundamente und geht so tief, wie es nötig ist, um jedes Konzept zu erklären.",
+    lede: "Jede Vorlesung steht auf früheren — und auf Dingen, die nie jemand aufgeschrieben hat. Vidya findet, worauf eine Vorlesung aufbaut, prüft vor der Lektion, ob du es hast, und geht wieder hinunter, sobald eine Frage zeigt, dass die Lücke tiefer liegt als die Folie vor dir.",
     notes: [
       {
         title: "Nach unten, nicht im Kreis",
-        body: "Ein Chat formuliert dieselbe Antwort immer wieder neu, bis du sie verstehst. Vidya geht stattdessen eine Ebene tiefer — eine andere Erklärung, ein Stockwerk darunter, jedes Mal, wenn du nachdrückst.",
+        body: "Ein Chat formuliert dieselbe Antwort immer wieder neu, bis eine Fassung sitzt. Zeigt deine Frage, dass die Lücke bei einer früheren Idee liegt, geht Vidya zu der Folie zurück, auf der sie erklärt wurde, erklärt sie von dort und bringt dich wieder hinauf.",
       },
       {
-        title: "Dein Fundament, nicht irgendeins",
-        body: "Vidya merkt sich, was du nachweislich kannst, und fängt das nächste Thema dort an. Das zweite Thema, das du mitbringst, braucht weniger Erklärung als das erste.",
+        title: "Aus deinem eigenen Kurs",
+        body: "Die Fundamente, die eine Vorlesung braucht, sucht Vidya zuerst in deinen früheren Vorlesungen — eine Lücke wird also mit der Folie geschlossen, auf der dein Kurs es tatsächlich erklärt hat. Nur wenn der Ordner es nicht hat, sagt Vidya, wo man es üblicherweise lernt.",
       },
       {
-        title: "Nachvollziehbar, in beide Richtungen",
-        body: "Jede eingeschobene Ebene ist als Ergänzung gekennzeichnet. Alles, was aus deinem Material stammt, bleibt mit der Seite verknüpft, von der es kam.",
+        title: "Nachvollziehbar bis zur Folie",
+        body: "Jeder Teil einer Erklärung ist mit der Folie markiert, um die es geht, und die Ansicht blättert beim Lesen dorthin. Du siehst immer, wovon Vidya spricht, und kannst es mit deinem Material abgleichen.",
       },
     ],
   },
 
   audiences: [
     {
-      /* Tag and title used to be "Für ein Studium" and "Studium" — the same
-         word twice, one above the other, in the same cell. */
-      tag: "Im Studium",
-      title: "Studienstoff",
-      body: "Eine verpasste Vorlesung, ein Übungsblatt, bei dem du nicht anfangen kannst, eine Prüfung in drei Wochen. Vidya arbeitet mit demselben Material wie deine Vorlesung.",
+      tag: "Vidya führt",
+      title: "Bring mir die Vorlesung bei",
+      body: "Vidya plant die Vorlesung, prüft, worauf sie aufbaut, und erklärt sie dann Folie für Folie als eine zusammenhängende Geschichte. Du liest jede Folie zuerst und holst dir eine Erklärung, wenn sie nicht klar ist.",
       detail:
-        "Lade die Folien der Woche und die Aufnahme hoch. Du bekommst die Vorlesung so, wie sie gehalten wurde — mit der gesprochenen Hälfte zurückgeschrieben und der vorausgesetzten darunter erklärt.",
+        "Für die Vorlesung, die du verpasst hast — oder die, in der du saßt und nicht mitkamst. Auf der letzten Folie erzählt Vidya die ganze Vorlesung noch einmal als eine Geschichte, damit du mit dem roten Faden gehst und nicht nur mit den Folien.",
     },
     {
-      tag: "Ohne Lehrplan",
-      title: "Alles, was du lernen willst",
-      // your wording
-      body: "Nenne ein Thema, ohne Lehrplan. Vidya findet die Quellen, legt die Reihenfolge fest und erklärt es dir Schritt für Schritt, statt dir ein Suchergebnis zurückzugeben. Von den Grundlagen bis zu deinem Thema.",
+      tag: "Du führst",
+      title: "Selbst durcharbeiten",
+      // replaced your wording
+      body: "Lies die Vorlesung auf deine Art, mit dem Tutor neben der Folie. Frag, wenn du hängst — die Antwort zeigt dir, wo dein Material es erklärt, damit du weiterlesen kannst.",
       detail:
-        "„Osmanische Finanzpolitik.“ „Wie ein Compiler funktioniert.“ „Vom Blatt spielen.“ Kein Material nötig — Vidya stellt die Lektüre zusammen, bringt sie in eine Reihenfolge und beginnt bei deinem Fundament.",
+        "Zum Wiederholen, oder für eine Vorlesung, der du größtenteils folgst. Die Seite, auf der du bist, geht mit jeder Frage mit — du musst nie beschreiben, was du gerade ansiehst.",
     },
     {
-      tag: "Im Beruf",
-      title: "Was dir in die Hand gedrückt wurde",
-      body: "Eine Codebasis, eine Spezifikation, eine Verordnung, ein Feld, in das du gerade gewechselt bist. Von Grund auf bleibt von Grund auf, egal welches Dokument es ist.",
+      tag: "Übungsblätter",
+      title: "Übung",
+      body: "Arbeite ein Übungsblatt durch, mit einem Tutor, der dir den kleinsten Hinweis gibt, der dich weiterbringt — nicht die Lösung.",
       detail:
-        "Eine 400-seitige Norm hat dasselbe Problem wie eine Vorlesung: Sie ist für jemanden geschrieben, der die anderen 400 Seiten schon gelesen hat. Vidya findet diesen vorausgesetzten Leser und bringt dich auf dessen Stand.",
+        "Zuerst fragt er, was du schon versucht hast. Eine vollständige Lösung gibt es erst, wenn du danach fragst oder nach einem Hinweis immer noch feststeckst — und dann mit jedem Schritt erklärt, damit du die nächste Aufgabe allein schaffst.",
     },
   ],
 
   faqs: [
     {
       q: "Was gebe ich Vidya?",
-      /* "eine Arbeit" is a term paper you hand in. The English means a
-         published paper, which German academia calls a Paper. */
-      a: "Was auch immer du hast: Vorlesungsfolien, einen Scan handschriftlicher Notizen, eine Aufnahme, ein Lehrbuchkapitel, ein Paper, ein Repository. Wenn du nichts außer einem Thema hast, nenn einfach das Thema — Vidya stellt die Quellen selbst zusammen.",
+      a: "Einen Kursordner: Vorlesungsfolien als PDF oder PowerPoint, Übungsblätter und deine eigenen Notizen. Eingescannte oder handschriftliche Seiten funktionieren als PDF, weil eine Seite mit Bildern oder ohne kopierbaren Text als Bild gelesen wird. Links kannst du ebenfalls ablegen, öffnen kann Vidya sie aber noch nicht, und Aufnahmen werden noch nicht unterstützt.",
+    },
+    {
+      q: "Kann ich auch etwas lernen, hinter dem kein Kurs steht?",
+      a: "Noch nicht. Im Moment arbeitet Vidya mit einem Kursordner. Ein Thema allein aus seinem Namen zu lernen ist in Arbeit — wer auf der Warteliste steht, erfährt es zuerst.",
     },
     {
       q: "Worin unterscheidet sich das davon, die Vorlesung in einen Chat zu kopieren?",
-      a: "Ein Chat beantwortet die Frage, die du stellen konntest. Vidya ermittelt, was vermittelt werden muss und in welcher Reihenfolge, fragt dich, wo du schon stehst, und erklärt dann alles davon — auch die Grundlagen, nach denen zu fragen du gar nicht gewusst hättest. Die Fragen kommen von Vidya, nicht von dir.",
+      a: "Ein Chat beantwortet die Frage, die du stellen konntest. Vidya ermittelt den Weg durch die Vorlesung und worauf sie aufbaut, fragt dich, wo du schon stehst, und erklärt sie dann mit der Folie vor Augen — auch die Grundlagen, nach denen zu fragen du gar nicht gewusst hättest. Die Fragen kommen von Vidya, nicht von dir.",
     },
     {
       q: "Was heißt „von Grund auf“ in der Praxis?",
-      a: "Jeder Schritt einer Erklärung lässt sich eine Ebene weiter aufklappen, und es geht so lange hinunter, bis es bei etwas ankommt, das du schon hast. Der Startpunkt der Vorlesung gilt als Mitte der Geschichte, nicht als Anfang.",
+      a: "Bevor eine Vorlesung erklärt wird, ermittelt Vidya, worauf sie aufbaut, prüft, ob du es hast, und zeigt dir die frühere Folie, auf der dein Kurs es erklärt hat. Während der Lektion führt eine Frage, die eine tiefere Lücke zeigt, zuerst zu dieser Folie zurück. Der Startpunkt der Vorlesung gilt als Mitte der Geschichte, nicht als Anfang.",
     },
     {
       q: "Weiß Vidya, was ich schon verstehe?",
-      a: "Vidya findet es heraus, indem es fragt. Ein paar Fragen verorten dich, bevor irgendetwas erklärt wird, und unterwegs wird weiter geprüft — ein Konzept, das du schon beherrschst, wird also nicht mehr erklärt. Das nächste Thema beginnt auf diesem Niveau statt bei null.",
+      a: "Vidya findet es heraus, indem es fragt. Vor einer Lektion beantwortest du offene Fragen dazu, worauf die Vorlesung aufbaut, und wo du unsicher warst, geht Vidya sorgfältiger vor. Danach bestimmst du das Tempo: Eine Folie, der du folgst, überspringst du ohne Tutor.",
     },
     {
       q: "Erfindet Vidya Dinge, die mein Dozent nicht gesagt hat?",
-      a: "Vidya ergänzt die Zwischenschritte, die eine Vorlesung implizit lässt, und kennzeichnet sie als Ergänzung, statt sie unter die Folien zu mischen. Alles, was aus deinem Material stammt, bleibt bis zu der Seite nachvollziehbar, von der es kam.",
+      a: "Vidya erklärt in eigenen Worten und mit eigenen Beispielen — genau dafür fragst du nach einer Erklärung. Aber jeder Teil einer Erklärung ist mit der Folie markiert, um die es geht, sodass du ihn immer mit deinem Material abgleichen kannst, und deine Folien werden nie umgeschrieben.",
     },
     {
-      q: "Wie lange dauert die Verarbeitung einer Vorlesung?",
-      a: "Ein Foliensatz ist eine Sache von Minuten. Eine Stunde Audio dauert länger, weil das Transkript als Material gelesen und nicht überflogen wird. Du erfährst, an welchem Schritt es gerade ist, statt auf einen Balken zu sehen.",
+      q: "Wie lange dauert die Vorbereitung einer Vorlesung?",
+      a: "Das Lesen der Folien dauert Sekunden, und jede Datei wird nur einmal gelesen. Die Planung einer langen Vorlesung — gut hundert Folien mit früheren Vorlesungen im Ordner — dauert etwa fünf Minuten. Währenddessen erfährst du, woran Vidya gerade arbeitet, statt auf einen Balken zu sehen.",
     },
     {
       q: "Bleibt mein Material privat?",
-      a: "Deine Uploads gehören dir. Sie werden benutzt, um dich zu unterrichten, und nicht, um gemeinsame Modelle zu trainieren. Du kannst ein Thema und sein Ausgangsmaterial zusammen und endgültig löschen.",
+      a: "Deine Dateien gehören dir: Nur du kannst sie öffnen, und sie werden nicht zum Trainieren von Modellen verwendet. Um dich zu unterrichten, schickt Vidya die Seiten, die du lernst, an Claude, das KI-Modell von Anthropic. Eine Erklärung, die einer Person geholfen hat, kann angepasst einer anderen helfen — deine Dateien und deine Antworten bleiben aber deine. Löschst du einen Kursordner, werden seine Dateien mitgelöscht.",
     },
     {
       q: "Was kostet es?",
@@ -369,7 +399,8 @@ const de: Content = {
   pages: {
     home: {
       statsSection: "Was Nacharbeiten kostet",
-      audiencesEyebrow: "Nicht nur für Vorlesungen",
+      workstationSection: "Der Arbeitsplatz",
+      audiencesEyebrow: "Drei Wege zu lernen",
       seeAllThree: "Alle drei ansehen",
       /* "Wie es funktioniert, vollständig" was the English comma construction
          carried over; German puts it in a noun. */
@@ -377,32 +408,30 @@ const de: Content = {
     },
     howItWorks: {
       metaDescription:
-        "Vier Stufen: Dein Material geht rein, jedes Konzept und das Fundament darunter werden aufgelistet, Fragen verorten dein Vorwissen, und jedes Konzept wird in Schritten erklärt, die sich öffnen.",
+        "Vier Stufen: Dein Kursordner wird gelesen, die Vorlesung samt allem, worauf sie aufbaut, wird geplant, offene Fragen prüfen dein Vorwissen, und sie wird Folie für Folie erklärt, mit der Folie vor Augen.",
       eyebrow: "Wie es funktioniert",
       /* "hergibst" means surrendering something. You are handing material over,
          not giving it up. */
       titleLines: ["Von dem, was du mitbringst,", "zu dem, was du verstehst."],
-      /* The old lede used "abgeglichen" twice in one sentence. */
-      lede: "Vier Stufen. Unterwegs wird nichts Neues erfunden: Das Material wird gelesen, gegen alles geprüft, was es stillschweigend voraussetzt, mit deinem Vorwissen abgeglichen und dir dann Schritt für Schritt zurückerklärt.",
+      lede: "Vier Stufen, von einem Ordner voller Folien zu einer Vorlesung, die du selbst erklären könntest: gelesen, geplant, mit deinem Vorwissen abgeglichen und Folie für Folie erklärt, in deinem Tempo.",
       stagesSection: "Die vier Stufen",
       principlesEyebrow: "Was es tut und was nicht",
     },
     groundUp: {
       metaTitle: "Von Grund auf",
       metaDescription:
-        "Jedes Konzept hat ein Fundament — und einen Teil davon nennt dein Material nie. Vidya findet es und erklärt von dort aus nach oben.",
+        "Jede Vorlesung steht auf früheren. Vidya findet, worauf sie aufbaut, prüft, ob du es hast, und geht wieder hinunter, wenn die Lücke tiefer liegt als die Folie.",
       modelSection: "Das Tiefenmodell",
     },
     forAnyone: {
-      metaTitle: "Für alle",
+      metaTitle: "Lernwege",
       metaDescription:
-        "Studium, ein Thema ohne Lehrplan oder ein Dokument, das dir im Beruf in die Hand gedrückt wurde — von Grund auf bleibt von Grund auf.",
-      eyebrow: "Nicht nur für Vorlesungen",
-      /* "Behandlung" is what a doctor or a court gives you. */
-      title: "Drei Arten von Material. Ein Weg.",
-      lede: "Für Vidya spielt es keine Rolle, in welcher Form das Material ankommt. Folien, ein blanker Themenname oder vierhundert Seiten Spezifikation gehen alle durch dasselbe Tor und kommen der Reihe nach erklärt zurück, Schritt für Schritt.",
-      modelSection: "Material rein, Erklärungen raus",
-      listEyebrow: "Wo Leute anfangen",
+        "Lass dir die Vorlesung von Vidya als eine Geschichte erklären, arbeite sie selbst durch mit einem Tutor neben der Folie, oder löse ein Übungsblatt mit Hinweisen vor Lösungen.",
+      eyebrow: "Drei Wege zu lernen",
+      title: "Ein Kursordner. Drei Wege hindurch.",
+      lede: "Jede Sitzung beginnt mit den Folien in deinem Kursordner. Was sich ändert, ist, wer führt: Vidya erklärt die Vorlesung als eine Geschichte, du liest selbst mit einem Tutor neben dir, oder ihr geht ein Übungsblatt durch — Hinweise vor Lösungen.",
+      modelSection: "Kursordner rein, neben der Folie erklärt",
+      listEyebrow: "Du wählst, wenn du eine Sitzung startest",
     },
     questions: {
       metaTitle: "Fragen",
@@ -439,24 +468,24 @@ const de: Content = {
       ],
     },
     lattice: {
-      title: "Ein Satz Material, vier Anordnungen",
+      title: "Eine Vorlesung, vier Stufen",
       pickHint: "Stufe wählen",
     },
     strata: {
       title: "Der Stapel, vom Konzept hinunter bis zu deinem Fundament",
-      interactiveTitle: "Ebene für Ebene aufklappen",
-      touchedHint: "Ebene aufklappen oder Schicht anklicken",
-      deeper: "Eine Ebene tiefer",
-      collapse: "Auf das Konzept zuklappen",
+      interactiveTitle: "Unter ein Konzept schauen, Ebene für Ebene",
+      touchedHint: "Eine Ebene hinunter oder Schicht anklicken",
+      deeper: "Die Ebene darunter zeigen",
+      collapse: "Zurück zum Konzept",
       atFloor: "Fundament erreicht",
       /** {n} and {of} are replaced with numbers — keep both placeholders. */
       depthOf: "Ebene {n} von {of}",
     },
     converge: {
-      title: "Was du auch mitbringst — der Weg ist derselbe",
-      sources: ["Folien & Notizen", "Ein Themenname", "Spezifikation oder Code"],
+      title: "Alles im Kursordner, auf dieselbe Weise gelesen",
+      sources: ["Vorlesungsfolien", "Übungsblätter", "Deine Notizen"],
       gate: "Vidya",
-      output: "Der Reihe nach erklärt",
+      output: "Neben der Folie erklärt",
     },
   },
 };

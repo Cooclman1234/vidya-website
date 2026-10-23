@@ -4,7 +4,7 @@ import { Rule } from "@/components/Rule";
 import { Hero } from "@/components/Hero";
 import { CtaBand } from "@/components/CtaBand";
 import { WaitlistCta } from "@/components/WaitlistCta";
-import { AudienceCards, Compare, Eyebrow, Split, Stats } from "@/components/UI";
+import { AudienceCards, Compare, Eyebrow, NumberedRows, Split, Stats } from "@/components/UI";
 import { GraphViz, VIZ_HEIGHT } from "@/components/three/Viz";
 import { getContent, getLocale } from "@/lib/content";
 import { localePath } from "@/lib/locale";
@@ -68,6 +68,23 @@ export default async function HomePage() {
 
       <Rule />
 
+      {/* --- the workstation --------------------------------------------------
+          What a session looks like, straight after the argument for it. The
+          same numbered rows the long pages use, so it carries their phone
+          layout. */}
+      <Section label={pages.home.workstationSection}>
+        <Eyebrow>{home.workstation.eyebrow}</Eyebrow>
+        <h2 className="display h2" style={{ margin: "var(--s3) 0 var(--s2)" }}>
+          {home.workstation.title}
+        </h2>
+        <p className="body body--muted" style={{ marginBottom: "var(--s6)" }}>
+          {home.workstation.lede}
+        </p>
+        <NumberedRows items={home.workstation.points} />
+      </Section>
+
+      <Rule />
+
       {/* --- the core idea --------------------------------------------------- */}
       <Section>
         <Eyebrow>{home.strata.eyebrow}</Eyebrow>
@@ -107,7 +124,7 @@ export default async function HomePage() {
 
       <Rule />
 
-      {/* --- who it is for ---------------------------------------------------- */}
+      {/* --- the three ways to study ----------------------------------------- */}
       <Section>
         <Eyebrow>{pages.home.audiencesEyebrow}</Eyebrow>
         <div style={{ marginTop: "var(--s5)" }}>

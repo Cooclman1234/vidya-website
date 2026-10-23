@@ -12,6 +12,11 @@
  * · No `as const`. The widened types are the point — `Content` has to describe
  *   the SHAPE of the copy, not this particular set of English strings, or
  *   de.ts could never satisfy it.
+ *
+ * A third, for the copy itself: it describes the product in `product/` as it
+ * ships today. Learning a subject from its name alone, recordings and work
+ * documents are not in it yet, so they are not promised here — the FAQ says
+ * what is coming. When one of them ships, this is where it goes back in.
  */
 
 const site = {
@@ -21,15 +26,17 @@ const site = {
   descriptor: "A knowledge acquisition platform.",
   /** The one-sentence version, for search results and shared links. */
   summary:
-    "Vidya maps every concept in your lecture, orders them so nothing arrives before its foundation, and teaches each one in steps you can open further.",
+    "Vidya reads your course's lectures, works out what each one builds on, checks what you already know, and teaches it slide by slide with the slide in front of you.",
   ctaLabel: "Join the waitlist",
   url: "https://vidya.study",
 };
 
+/* The third page keeps its /for-anyone address — links to it are already out
+   there — but it now holds the three ways to study, and its label says so. */
 const nav = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/ground-up", label: "Ground up" },
-  { href: "/for-anyone", label: "For anyone" },
+  { href: "/for-anyone", label: "Ways to study" },
   { href: "/questions", label: "Questions" },
 ];
 
@@ -48,17 +55,16 @@ const home = {
        where WE choose — rather than where the browser would, which is after
        "ground" and orphans "up." — buys about 13px of headline. */
     lineAccentParts: ["from the", "ground up."],
-    /* General on purpose. The missed-lecture story is the sharpest version of
-       the problem but it is not the only one, and putting it in the headline
-       position made the whole product sound like a catch-up tool for people
-       who skip class. The section directly below still opens on that story —
-       this says what the thing does for anyone. */
-    lede: "Give Vidya a lecture, a chapter, a paper — or just the name of something you want to understand. Vidya works out every concept involved and what each one stands on, then explains them in order: starting from what you already know, and checking you have it before it moves on.",
+    /* The headline is the ambition; the lede is what the product does today.
+       It used to offer "just the name of something you want to understand",
+       which is the self-learning project the product has in beta and cannot
+       create yet. What it does do is work from a course folder, so that is
+       what the lede describes — in the order the reader will meet it. */
+    lede: "Put your course's lectures in one folder and open the one you are on. Vidya reads the whole folder, works out what that lecture builds on, checks you already have it, and then teaches it slide by slide — with the slide in front of you, at your pace.",
     /* The claim under the buttons has to survive contact with the product.
-       "No follow-ups required" did not: four sections down, the page sells
-       steps that open one level further, which are follow-ups. What is
-       actually true is that you never have to ask for the basics. */
-    note: "One prompt to start — no basics to ask for",
+       "One prompt to start" did not: a session starts from the slides you
+       pick, and nothing is typed at all. */
+    note: "No prompt to write — pick the slides and start",
     secondaryCta: "See how it teaches",
   },
   /* Two figures for what it costs now, two in the accent for what it costs
@@ -67,7 +73,7 @@ const home = {
   stats: [
     { figure: "2h", label: "Lecture you missed" },
     { figure: "4h+", label: "Relearning it from the notes" },
-    { figure: "1", label: "Prompt you have to write", accent: true },
+    { figure: "0", label: "Prompts you have to write", accent: true },
     { figure: "0", label: "Basics you have to ask for", accent: true },
   ],
   statsEyebrow: "The problem",
@@ -95,17 +101,46 @@ const home = {
          paired and keep the counts equal — the argument is made by the two
          lists reading across, not down. */
       points: [
-        "The whole lecture is mapped before you read a word.",
-        "Foundations are taught first, unasked.",
-        "It asks where you already are — you never explain yourself.",
-        "The structure stays put. You return to a step, not a thread.",
+        "The whole lecture is planned before you read a word.",
+        "What it builds on is checked first, unasked.",
+        "The tutor already sees your slide — you never explain yourself.",
+        "Every answer is pinned to its slide. You return to a step, not a thread.",
       ],
     },
+  },
+  /* The screen a session happens on. The demo under the hero will show it;
+     this says what you are looking at, so the picture and the copy agree. */
+  workstation: {
+    eyebrow: "The workstation",
+    title: "Your slide on one side. Your tutor on the other.",
+    lede: "Every session opens on the same split screen: the material on the left, the chat on the right. The tutor always knows which page you are on, so you never have to describe it.",
+    points: [
+      {
+        n: "01",
+        title: "The slide stays in front of you",
+        body: "PDFs and PowerPoint decks open a page at a time, with the pages either side in view and a rail to scrub through. Every page is a thumbnail away.",
+      },
+      {
+        n: "02",
+        title: "Every question carries its page",
+        body: "The page on screen goes with what you ask, and each answer is marked with the slide it is about. The viewer turns to it as the tutor talks, and the mark takes you back to it later.",
+      },
+      {
+        n: "03",
+        title: "You read first, then decide",
+        body: "Read the slide yourself. Clear? Next step, no tutor needed. Not clear? Explain — and the explanation arrives in short messages, one at a time, as fast as you press Continue.",
+      },
+      {
+        n: "04",
+        title: "A second chat for the asides",
+        body: "Extra notes sits beside the lesson with its own history: a definition, a summary, another example, without pulling the lesson off course.",
+      },
+    ],
   },
   strata: {
     eyebrow: "The core idea",
     title: "Don't understand the lecture? Vidya starts at the bottom.",
-    lede: "A concept is only taught once everything under it holds. Turn the model, open a layer, and watch the explanation go down instead of sideways.",
+    lede: "Before the lesson starts, Vidya finds what the lecture stands on — in your earlier lectures, or where it is usually learnt — and checks you hold it. Turn the model to see the layers under one concept.",
   },
 };
 
@@ -133,37 +168,39 @@ const origin = {
 /* How it works                                                                */
 /* -------------------------------------------------------------------------- */
 
+/* The four stages of a "Teach me the lesson" session, in the order the
+   product runs them: read, plan, check, teach. */
 const pipeline = [
   {
     n: "01",
     tag: "In",
-    title: "Your material",
+    title: "Your course folder",
     blurb:
-      "Slides, notes, a recording, a chapter — or just the name of a subject.",
-    long: "Hand over whatever you actually have. A deck exported at 2am, a photograph of someone else's handwriting, an hour of audio, a PDF chapter, a repository. Vidya reads it page by page and slide by slide, the way a lecturer would prepare it — keeping your course's order and emphasis instead of rearranging it into a summary of itself.",
+      "This week's slides, the lectures before them, tutorial sheets and your own notes.",
+    long: "Make a folder for the course and put everything in it: lecture decks and PDFs, tutorial sheets, your own notes. Vidya reads each PDF and PowerPoint deck page by page and slide by slide — the text, and a picture of every page where the text alone does not carry it, so a diagram, a table or a scanned page is not lost. Each file is read once and kept.",
   },
   {
     n: "02",
-    tag: "Map",
-    title: "Every concept, listed",
+    tag: "Plan",
+    title: "The route, and what it stands on",
     blurb:
-      "A checklist of what the material teaches, and what it silently assumes.",
-    long: "Internally two lists are built. The first is every concept the material sets out to teach. The second is every foundation those concepts stand on — the notation, the earlier lecture, the result waved at in one line. Between the two, nothing the topic depends on is left unmapped. Nothing is explained yet: this is the survey before the build.",
+      "The thread through the slides, and everything the lecture silently assumes.",
+    long: "Before anything is explained, Vidya plans the lesson. It works out the red thread through the slides — where the lecture is going and why each slide is there — and what the lecture expects you to hold already. It looks for those foundations in the rest of your course folder, so an earlier lecture becomes the place a gap gets filled. Slides that are one animation exported as several are found and taught as one. While it plans, it tells you what it is doing.",
   },
   {
     n: "03",
-    tag: "Place",
+    tag: "Check",
     title: "Where you already stand",
-    blurb: "It asks you questions first, then orders everything around your answers.",
-    long: "Before anything is explained, Vidya asks. A short run of questions on the topic — and what you make of them — shows where your understanding actually stops, instead of a starting point being assumed for you. Only then are the concepts sorted, so none arrives before the thing it stands on and anything you have already shown you hold drops out of the path.",
+    blurb: "Open questions on what the lecture builds on, answered in your own words.",
+    long: "Then Vidya asks. One open question for each thing the lecture leans on — no multiple choice, your own words. Each answer comes back with feedback: what was right, what to correct or add, with the earlier slide where it was taught opened beside it, or where it is usually learnt when your folder does not have it. Wherever you were shaky, the tutor takes more care when the lecture uses it.",
   },
   {
     n: "04",
     tag: "Teach",
-    title: "Steps that open",
+    title: "Slide by slide, reading first",
     blurb:
-      "Each step goes one level deeper on demand, as far down as you need.",
-    long: "Now it teaches, and it keeps asking. Every step can be opened one level further and keeps going down until it reaches something you already hold, and every so often it checks that a step landed before building on it. You are never stuck re-asking, and never handed a wall of text — depth is there when you press for it, folded away when you do not.",
+      "You read each slide first, then ask for an explanation or move on.",
+    long: "The slide is on one side, the tutor on the other. You read each slide yourself: when it is clear you move on, when it is not you press Explain. The explanation takes a different angle from the slide, points at its parts as it goes, and comes in short messages you step through. Ask anything at any point — if your question shows the gap is an earlier slide, it goes back there first. On the last slide it retells the whole lecture as one story.",
   },
 ];
 
@@ -171,39 +208,41 @@ const principles = [
   {
     n: "01",
     title: "It reads the material as a lecturer would",
-    body: "Page by page and slide by slide, keeping your lecturer's order and emphasis instead of rearranging your course into a summary of itself.",
+    body: "Page by page and slide by slide, pictures included, keeping your lecturer's order and emphasis. The lesson follows your slides; it does not replace them with a summary of themselves.",
   },
   {
     n: "02",
-    title: "It writes down what was meant, not only what was written",
-    body: "Lecture notes skip the steps that were said out loud, and the ones that were only assumed. Vidya fills those in and marks them, so you can see which part came from the slide and which part came from the gap.",
+    title: "It explains the slide, it does not read it back",
+    body: "You have already read the slide when you press Explain, so its own wording is what did not work. Vidya takes another angle — an example, an analogy, a worked case — and points at the parts of the slide as it goes, so the explanation and the slide meet.",
   },
   {
     n: "03",
     title: "It starts from what you already know",
-    body: "It asks before it explains, and keeps asking as it goes. Answer well and a concept stops being taught; open a step you did not follow and the explanation continues downward, without losing your place in the material.",
+    body: "It checks what the lecture builds on before it teaches, and after that you set the pace: a slide you follow, you pass without the tutor. Ask about one you do not, and if the real gap is earlier, it goes back to that slide first.",
   },
   {
     n: "04",
     title: "It leaves a structure behind, not a transcript",
-    body: "When you come back a week later you return to a step in a map, not to message four hundred in a thread. What you understood stays marked. What you skipped is still where you left it.",
+    body: "Every answer is marked with the slide it is about, and the lesson remembers which step of the route you are on. Come back a week later and you return to a place in the lecture, not to message four hundred in a thread.",
   },
 ];
 
 /**
  * Shown inside the pipeline model on stage 01 only.
  *
- * Handing over material is the obvious way in, so a model whose first stage is
- * a pile of pages quietly implies it is the ONLY way in. It is not — a bare
- * subject name is a valid start — and that has to be visible in the picture,
- * not only in the prose beside it.
+ * The first stage reads as "your slides go in", which undersells it: what
+ * makes the check possible is that the lectures BEFORE this one are in the
+ * folder too. The picture has to say that, not only the prose beside it.
  */
-const materialOptional = "Material optional — a subject name is enough";
+const materialOptional = "This lecture, and the ones before it";
 
 /* -------------------------------------------------------------------------- */
 /* Ground up                                                                   */
 /* -------------------------------------------------------------------------- */
 
+/* A model of how a concept stands on others, not a feature list: the product
+   has no "level 3" button. The pages around it say what the product does
+   with the idea — check the foundations first, go back down when asked. */
 const depthLevels = [
   {
     level: 0,
@@ -242,48 +281,53 @@ const groundUp = {
   title: "Every concept has a foundation.",
   /* No "on the right" — the split stacks under 900px, where the model is below
      the text and the instruction points at nothing. */
-  lede: "Every concept assumes a foundation, yet some of it might not be explicitly mentioned in your materials. Vidya identifies all hidden foundations and descends deeper if needed to explain all concepts.",
+  lede: "Every lecture stands on earlier ones, and on things nobody wrote down. Vidya finds what a lecture builds on, checks you hold it before the lesson starts, and goes back down whenever a question shows the gap is lower than the slide in front of you.",
   notes: [
     {
       title: "Down, not around",
-      body: "A chat rephrases the same answer in a different wording until you understand it. Vidya moves down a level instead — a different explanation, one storey lower, every time you press.",
+      body: "A chat rephrases the same answer until one wording lands. When your question shows the gap is an earlier idea, Vidya goes back to the slide where it was taught, teaches it from there, and brings you back up.",
     },
     {
-      title: "Your floor, not a generic one",
-      body: "Vidya remembers what you have shown you know and begins the next topic from there. The second subject you bring takes less explaining than the first.",
+      title: "Found in your own course",
+      body: "The foundations a lecture needs are looked for in your earlier lectures first, so a gap is filled from the slide where your course actually taught it. Only when the folder does not have it does Vidya say where it is usually learnt.",
     },
     {
-      title: "Traceable, both directions",
-      body: "Every inserted layer is labelled as an addition. Everything drawn from your material stays linked to the page it came from.",
+      title: "Traceable to the slide",
+      body: "Every part of an explanation is marked with the slide it is about, and the viewer turns to it as you read. You can always see what the tutor is talking about, and check it against your material.",
     },
   ],
 };
 
 /* -------------------------------------------------------------------------- */
-/* For anyone                                                                  */
+/* Ways to study                                                               */
 /* -------------------------------------------------------------------------- */
 
+/* Still called `audiences` because the cards and the /for-anyone page are
+   built on that name, but these are now the three kinds of session the
+   product offers — the choice a student actually makes when they start one.
+   The titles are the product's own labels, so the card and the button
+   match. */
 const audiences = [
   {
-    tag: "For a course",
-    title: "Coursework",
-    body: "A lecture you missed, a problem sheet you cannot start, an exam three weeks out. Vidya works from the same material your course does.",
+    tag: "Vidya leads",
+    title: "Teach me the lesson",
+    body: "Vidya plans the lecture, checks what it builds on, then teaches it slide by slide as one connected story. You read each slide first and ask for an explanation when it is not clear.",
     detail:
-      "Upload the week's slides and the recording. You get the lecture as it was delivered, with the spoken half written back in and the assumed half taught underneath it.",
+      "For the lecture you missed, or the one you sat through and did not follow. On the last slide it retells the whole lecture as one story, so you leave with the thread and not only the slides.",
   },
   {
-    tag: "No syllabus",
-    title: "Anything you want to learn",
-    body: "Name a subject with no syllabus attached. Vidya finds the sources, sets the order, and teaches it to you a step at a time rather than handing back a search result.",
+    tag: "You lead",
+    title: "Study it myself",
+    body: "Read the lecture your own way, with the tutor beside the slide. Ask when you are stuck, and the answer points you to where your material explains it, so you can carry on reading.",
     detail:
-      "“Ottoman fiscal policy.” “How a compiler works.” “Sight-reading.” No material required — Vidya assembles the reading, sequences it, and starts from your floor.",
+      "For revision, or a lecture you mostly follow. The page you are on goes with every question, so you never have to describe what you are looking at.",
   },
   {
-    tag: "At work",
-    title: "Work you were handed",
-    body: "A codebase, a spec, a regulation, a field you have just moved into. The ground-up treatment is the same, whatever the document is.",
+    tag: "Problem sheets",
+    title: "Tutorial",
+    body: "Work through a tutorial sheet with a tutor that gives you the smallest hint that gets you moving, not the answer.",
     detail:
-      "A 400-page standard has the same problem as a lecture: it is written for someone who has already read the other 400 pages. Vidya finds that assumed reader and builds you into them.",
+      "It asks what you have tried first. A full solution comes only when you ask for it or are still stuck after a hint — and then every step is explained, so you could do the next question alone.",
   },
 ];
 
@@ -294,31 +338,35 @@ const audiences = [
 const faqs = [
   {
     q: "What do I give it?",
-    a: "Whatever you have: lecture slides, a scan of handwritten notes, a recording, a textbook chapter, a paper, a repository. If you have nothing but a subject, give it the subject and Vidya assembles the sources itself.",
+    a: "A course folder: lecture slides as PDF or PowerPoint, tutorial sheets and your own notes. Scanned or handwritten pages work as PDFs, because a page with pictures or no copyable text is read as a picture. Links can sit in the folder too, but Vidya cannot open them yet, and recordings are not supported yet.",
+  },
+  {
+    q: "Can I learn something that has no course behind it?",
+    a: "Not yet. Today Vidya works from a course folder. Learning a subject from nothing but its name is being built, and people on the waitlist hear about it first.",
   },
   {
     q: "How is this different from pasting the lecture into a chat?",
-    a: "A chat answers the question you were able to ask. Vidya works out what has to be taught and in what order, asks you where you already are, and then explains all of it — including the foundations you would not have known to ask about. The questions come from Vidya, not from you.",
+    a: "A chat answers the question you were able to ask. Vidya works out the route through the lecture and what it builds on, asks you where you already are, and then teaches it with the slide in front of you — including the foundations you would not have known to ask about. The questions come from Vidya, not from you.",
   },
   {
     q: "What does “from the ground up” mean in practice?",
-    a: "Every step of an explanation can be opened one level further, and it keeps going down until it reaches something you already hold. The lecture's own starting point is treated as the middle of the story, not the beginning.",
+    a: "Before a lecture is taught, Vidya works out what it builds on, checks you hold it, and points you to the earlier slide where your course taught it. While it teaches, a question that shows the gap is lower takes it back to that slide first. The lecture's own starting point is treated as the middle of the story, not the beginning.",
   },
   {
     q: "Does it know what I already understand?",
-    a: "It finds out by asking. A short run of questions places you before anything is explained, and it keeps checking as it goes, so a concept you can already handle stops being taught. The next topic starts from that level rather than from zero.",
+    a: "It finds out by asking. Before a lesson you answer open questions on what the lecture builds on, and the tutor takes more care wherever you were shaky. After that you set the pace: a slide you follow, you move past without it.",
   },
   {
     q: "Will it invent things my lecturer did not say?",
-    a: "It adds the connecting steps a lecture leaves implicit, and it labels them as additions rather than blending them into the slides. Everything drawn from your material stays traceable to the page it came from.",
+    a: "It explains in its own words and with its own examples — that is the point of pressing Explain. But every part of an explanation is marked with the slide it is about, so you can always check it against your material, and your slides are never rewritten.",
   },
   {
-    q: "How long does a lecture take to process?",
-    a: "A slide deck is minutes. An hour of audio takes longer, because the transcript is read as material rather than skimmed. You are told what stage it is at rather than watching a bar.",
+    q: "How long does a lecture take to prepare?",
+    a: "Reading the slides takes seconds, and each file is read only once. Planning a long lecture — a hundred-odd slides with earlier lectures in the folder — takes about five minutes. While it plans, you are told what it is doing rather than watching a bar.",
   },
   {
     q: "Is my material private?",
-    a: "Your uploads are yours. They are used to teach you and are not used to train shared models. You can delete a subject and its source material together, permanently.",
+    a: "Your files are yours: only you can open them, and they are not used to train models. To teach you, Vidya sends the pages you are studying to Claude, Anthropic's AI model. An explanation that helped one student can be adapted to help another, but your files and your answers stay yours. Deleting a course folder deletes its files with it.",
   },
   {
     q: "What does it cost?",
@@ -392,35 +440,36 @@ const ui = {
 const pages = {
   home: {
     statsSection: "The cost of catching up",
-    audiencesEyebrow: "Not only for lectures",
+    workstationSection: "The workstation",
+    audiencesEyebrow: "Three ways to study",
     seeAllThree: "See all three",
     howItWorksInFull: "How it works, in full",
   },
   howItWorks: {
     metaDescription:
-      "Four stages: your material goes in, every concept and the foundations under it are listed, questions place what you already know, and each concept is explained in steps that open.",
+      "Four stages: your course folder is read, the lecture is planned along with everything it builds on, open questions check what you already know, and it is taught slide by slide with the slide in front of you.",
     eyebrow: "How it works",
     /** Set as separate lines; the break is deliberate, not a wrap. */
     titleLines: ["From what you hand over", "to what you understand."],
-    lede: "Four stages. Nothing new is invented along the way: the material is read, mapped against everything it quietly assumes, matched to what you already know, and then explained back to you a step at a time.",
+    lede: "Four stages, from a folder of slides to a lecture you could explain back: read, planned, checked against what you already know, and taught one slide at a time, at your pace.",
     stagesSection: "The four stages",
     principlesEyebrow: "What it will and will not do",
   },
   groundUp: {
     metaTitle: "From the ground up",
     metaDescription:
-      "Every explanation has a floor you can reach. Open a step and it goes one level down, not one rephrasing sideways.",
+      "Every lecture stands on earlier ones. Vidya finds what it builds on, checks you hold it, and goes back down when the gap is lower than the slide.",
     modelSection: "The depth model",
   },
   forAnyone: {
-    metaTitle: "For anyone",
+    metaTitle: "Ways to study",
     metaDescription:
-      "Coursework, a subject with no syllabus, or a document you were handed at work — the ground-up treatment is the same.",
-    eyebrow: "Not only for lectures",
-    title: "Three kinds of material. One treatment.",
-    lede: "Vidya does not care what shape the material arrives in. Slides, a bare subject name, or four hundred pages of specification all go through the same gate and come back explained in order, a step at a time.",
-    modelSection: "Material in, explanations out",
-    listEyebrow: "Where people start",
+      "Let Vidya teach the lecture as one story, study it yourself with a tutor beside the slide, or work through a tutorial sheet with hints before answers.",
+    eyebrow: "Three ways to study",
+    title: "One course folder. Three ways through it.",
+    lede: "Every session starts from the slides in your course folder. What changes is who leads: Vidya teaching the lecture as one story, you reading with a tutor beside you, or a problem sheet worked through with hints before answers.",
+    modelSection: "Course folder in, explained beside the slide",
+    listEyebrow: "Pick one when you start a session",
   },
   questions: {
     metaTitle: "Questions",
@@ -459,24 +508,26 @@ const viz = {
     ],
   },
   lattice: {
-    title: "One set of material, four arrangements",
+    title: "One lecture, four stages",
     pickHint: "Pick a stage",
   },
+  /* The model's own controls. Worded as moving through the picture rather
+     than as a feature, so they do not read as a button the product has. */
   strata: {
     title: "The stack, from the concept down to your ground",
-    interactiveTitle: "Open it one level at a time",
-    touchedHint: "Open a level, or click a layer",
-    deeper: "Open one level deeper",
-    collapse: "Collapse to the concept",
+    interactiveTitle: "Look under a concept, one level at a time",
+    touchedHint: "Go down a level, or click a layer",
+    deeper: "Show the level beneath",
+    collapse: "Back to the concept",
     atFloor: "Foundations reached",
     /** {n} and {of} are replaced with numbers — keep both placeholders. */
     depthOf: "Depth {n} of {of}",
   },
   converge: {
-    title: "Whatever you hand it, the treatment is the same",
-    sources: ["Slides & notes", "A subject name", "A spec or codebase"],
+    title: "Everything in the course folder, read the same way",
+    sources: ["Lecture slides", "Tutorial sheets", "Your notes"],
     gate: "Vidya",
-    output: "Explained in order",
+    output: "Taught beside the slide",
   },
 };
 
