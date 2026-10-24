@@ -88,6 +88,23 @@
   color: var(--ink-55);
 }
 
+/* The tutor turned here for a part of its answer. */
+.pointed {
+  flex: none;
+  padding: 2px 8px;
+  background: var(--accent-100);
+  color: var(--accent-700);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .pointed {
+    display: none;
+  }
+}
+
 .context {
   flex: none;
   display: inline-flex;

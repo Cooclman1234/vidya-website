@@ -98,7 +98,8 @@ function Thumbnail({ document, index, width }: { document: PagedDocument; index:
   }, [seen]);
 
   return (
-    <span ref={box} className={s.thumbPage} style={{ aspectRatio: `${w} / ${h}` }}>
+    // A fixed size, not an aspect ratio: in the grid, a ratio let the box grow past its column.
+    <span ref={box} className={s.thumbPage} style={{ width, height: Math.round((width * h) / w) }}>
       {seen && <PageSurface document={document} index={index} width={width} />}
     </span>
   );

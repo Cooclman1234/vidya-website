@@ -11,7 +11,7 @@ import type { LessonPlan, LessonPlanSnapshot } from "@/core/lesson/LessonPlan";
 import type { Id } from "@/core/shared/types";
 import type { Source } from "@/core/source/Source";
 import type { SourceSnapshot } from "@/core/source/sourceTypes";
-import type { StudySession, StudySessionSnapshot } from "@/core/study/StudySession";
+import type { SessionPlace, StudySession, StudySessionSnapshot } from "@/core/study/StudySession";
 import { SupabaseRepository, type Row, type RowShape } from "./SupabaseRepository";
 
 /*
@@ -126,8 +126,26 @@ export const sessionShape: RowShape<StudySessionSnapshot> = {
       .sort((a, b) => a.position - b.position)
       .map((link) => link.source_id),
     createdAt: str(r.created_at),
+    place: placeFrom(r.place),
   }),
 };
+
+/** `place` is written only by keepPlace (not by toRow), so saving a session leaves it as it is. */
+function placeFrom(value: unknown): SessionPlace | null {
+  if (!value || typeof value !== "object") return null;
+  const v = value as Record<string, unknown>;
+  const pages: Record<Id, number> = {};
+  if (v.pages && typeof v.pages === "object") {
+    for (const [id, page] of Object.entries(v.pages)) {
+      if (Number.isInteger(page) && (page as number) >= 0) pages[id] = page as number;
+    }
+  }
+  return {
+    sourceId: typeof v.sourceId === "string" ? v.sourceId : null,
+    pages,
+    threadId: typeof v.threadId === "string" ? v.threadId : null,
+  };
+}
 
 export class SupabaseStudySessionRepository
   extends SupabaseRepository<StudySession, StudySessionSnapshot>
@@ -143,6 +161,10 @@ export class SupabaseStudySessionRepository
 
   countInFolder(folderId: Id): Promise<number> {
     return this.count("folder_id", folderId);
+  }
+
+  async keepPlace(id: Id, place: SessionPlace): Promise<void> {
+    await this.run(this.db.from("sessions").update({ place }).eq("id", id), "remember where you were");
   }
 
   /** The sessions, then which sources each has, in order. */

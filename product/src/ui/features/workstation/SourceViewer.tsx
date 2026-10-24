@@ -21,7 +21,8 @@ import s from "./SourceViewer.module.css";
  * their preview. The menu button also switches sources, and jumps to any page.
  *
  * Whatever is on screen is reported through `onFocusChange`, so the chats know
- * which source and page "this" means.
+ * which source and page "this" means. When the tutor turned to the page on
+ * screen for a part of its answer, the bar says so.
  */
 export function SourceViewer({
   session,
@@ -33,6 +34,7 @@ export function SourceViewer({
   excluded,
   onToggleContext,
   onFocusChange,
+  pointed,
   attached,
   onToggleAttached,
   className = "",
@@ -47,6 +49,8 @@ export function SourceViewer({
   excluded: ReadonlySet<Id>;
   onToggleContext: (id: Id) => void;
   onFocusChange: (focus: SourceFocus | null) => void;
+  /** The page the tutor turned to for a part of its answer, until the learner turns away. */
+  pointed: FocusMark | null;
   /** Pages ticked to go with the next question. */
   attached: readonly FocusMark[];
   onToggleAttached: (mark: FocusMark) => void;
@@ -61,6 +65,9 @@ export function SourceViewer({
   const page = ready && active ? clampPage(pages[active.id] ?? 0, ready.pageCount) : 0;
 
   useFocusReport(active, doc, page, onFocusChange);
+  const tutorShowing = Boolean(
+    ready && pointed && pointed.sourceId === active?.id && pointed.location?.number === page + 1,
+  );
 
   // The open source's ticked pages, and ticking one, in the viewer's 0-based terms.
   const picked = new Set(
@@ -148,6 +155,11 @@ export function SourceViewer({
           {ready && (
             <span className={s.pageOf}>
               {unitLabel(ready.unit)} {page + 1} / {ready.pageCount}
+            </span>
+          )}
+          {tutorShowing && ready && (
+            <span className={s.pointed} role="status">
+              Tutor is showing this {ready.unit}
             </span>
           )}
         </div>

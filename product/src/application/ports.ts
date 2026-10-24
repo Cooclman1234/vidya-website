@@ -10,7 +10,7 @@ import type { Folder } from "@/core/folder/Folder";
 import type { LessonPlan } from "@/core/lesson/LessonPlan";
 import type { Id, Identifiable } from "@/core/shared/types";
 import type { Source } from "@/core/source/Source";
-import type { StudySession } from "@/core/study/StudySession";
+import type { SessionPlace, StudySession } from "@/core/study/StudySession";
 
 /**
  * One collection of the signed-in learner's records. Queries are named
@@ -48,6 +48,8 @@ export interface StudySessionRepository extends Repository<StudySession> {
   /** Newest first. */
   inFolder(folderId: Id): Promise<StudySession[]>;
   countInFolder(folderId: Id): Promise<number>;
+  /** Writes only where the learner left the session; nothing else changes, so nothing is told. */
+  keepPlace(id: Id, place: SessionPlace): Promise<void>;
 }
 
 export interface ChatMessageRepository extends Repository<ChatMessage> {

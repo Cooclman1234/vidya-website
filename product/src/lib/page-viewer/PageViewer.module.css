@@ -280,6 +280,8 @@
 .thumbs {
   display: grid;
   justify-content: space-between;
+  /* Rows as tall as their pages, at the top, even when the list is given more room. */
+  align-content: start;
   gap: 16px 12px;
   margin: 0;
   padding: 0;
@@ -299,7 +301,6 @@
 
 .thumbPage {
   display: block;
-  width: 100%;
   background: #fff;
   box-shadow: 0 0 0 1px var(--rule-light, rgba(32, 30, 29, 0.25));
 }
@@ -325,6 +326,7 @@
 
 .thumbItem {
   display: grid;
+  align-content: start;
   gap: 6px;
 }
 

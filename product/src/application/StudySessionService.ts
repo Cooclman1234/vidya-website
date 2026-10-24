@@ -1,5 +1,5 @@
 import type { SessionKind } from "@/core/study/SessionKind";
-import { StudySession } from "@/core/study/StudySession";
+import { StudySession, type SessionPlace } from "@/core/study/StudySession";
 import type { Registry } from "@/core/shared/Registry";
 import { ValidationError, type Id } from "@/core/shared/types";
 import type { ChatService } from "./ChatService";
@@ -64,6 +64,11 @@ export class StudySessionService {
     await this.sessions.save(session);
     await this.chat.open(session, chosen);
     return session;
+  }
+
+  /** Remembers where the learner is in the session's workstation, for when they come back. */
+  keepPlace(id: Id, place: SessionPlace): Promise<void> {
+    return this.sessions.keepPlace(id, place);
   }
 
   /** Removes the session; its chats and lesson plan go with it. */

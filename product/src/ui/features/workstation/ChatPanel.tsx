@@ -36,6 +36,8 @@ import s from "./ChatPanel.module.css";
  * them through the route: on each slide the student reads first, then presses
  * Explain or Next step. The tutor's answers are shown one part at a time
  * ("Continue"). A question stays on the slide, or goes back to an earlier one.
+ * A part about another slide turns the viewer there, and it stays there once
+ * the answer ends, with a way back to the lesson's slide.
  */
 export function ChatPanel({
   session,
@@ -45,6 +47,7 @@ export function ChatPanel({
   focus,
   onJump,
   onTutorShows,
+  resumed,
   attached,
   onToggleAttached,
   onSent,
@@ -64,8 +67,13 @@ export function ChatPanel({
   focus: SourceFocus | null;
   /** The learner clicked a page mark. */
   onJump: (mark: FocusMark) => void;
-  /** A part of the tutor's answer starts, about this page. */
-  onTutorShows: (mark: FocusMark) => void;
+  /**
+   * The tutor turns the source half to this page: `pointing` when a part of
+   * its answer is about it, otherwise to the lesson's slide.
+   */
+  onTutorShows: (mark: FocusMark, pointing?: boolean) => void;
+  /** The session had been opened before, so the source half opened where the learner left it. */
+  resumed: boolean;
   /** Pages ticked to go with the next question. */
   attached: readonly FocusMark[];
   onToggleAttached: (mark: FocusMark) => void;
@@ -197,13 +205,32 @@ export function ChatPanel({
     });
   }, [plan]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Whenever the lesson waits on the student (they moved on or back, or the tutor finished
-  // showing other slides), the source half shows the slide they are on.
+  // When the lesson moves (on with Next step, or back with the tutor), the source half turns to
+  // its slide once the lesson waits on the student again. Not when an answer merely ends: the
+  // viewer stays where the tutor's last part left it (it may be an earlier slide it looked back
+  // at), with a way back below. A session opened again stays where the learner left it.
   const step = plan?.current;
   const onStep = Boolean(step && !ask.pending && held === 0);
+  const stepKey =
+    plan && step
+      ? `${plan.createdAt.getTime()}:${plan.started}:${plan.position}:${step.sourceId}:${step.location.number}`
+      : null;
+  const turnedFor = useRef<string | null>(null);
+  const firstStep = useRef(true);
   useEffect(() => {
-    if (step && onStep) onTutorShows({ sourceId: step.sourceId, location: step.location });
-  }, [step?.sourceId, step?.location.number, plan?.createdAt, onStep]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!step || !stepKey) return;
+    if (firstStep.current) {
+      firstStep.current = false;
+      if (resumed) {
+        turnedFor.current = stepKey;
+        return;
+      }
+    }
+    if (!onStep || turnedFor.current === stepKey) return;
+    turnedFor.current = stepKey;
+    onTutorShows({ sourceId: step.sourceId, location: step.location });
+  }, [stepKey, onStep]); // eslint-disable-line react-hooks/exhaustive-deps
+  const backToStep = () => step && onTutorShows({ sourceId: step.sourceId, location: step.location });
 
   // Turn the source half to each new part's page as the part is shown.
   const liveVisible = useMemo(() => (leads ? live.slice(0, liveShown) : live), [leads, live, liveShown]);
@@ -211,7 +238,7 @@ export function ChatPanel({
     const marked = liveVisible.filter((part) => part.shows);
     if (marked.length > shown.current) {
       shown.current = marked.length;
-      onTutorShows(marked[marked.length - 1].shows!);
+      onTutorShows(marked[marked.length - 1].shows!, true);
     }
   }, [liveVisible, onTutorShows]);
 
@@ -224,7 +251,7 @@ export function ChatPanel({
       return;
     }
     void app.chat.reveal(session.id, thread.id, 1).then(([part]) => {
-      if (part?.focus) onTutorShows(part.focus);
+      if (part?.focus) onTutorShows(part.focus, true);
     });
   };
   // While the answer comes in, a next part can be shown once it has started.
@@ -260,6 +287,13 @@ export function ChatPanel({
 
   // On a slide: Explain (until it has been explained), and Next step, or Finish on the last one.
   const onSlide = Boolean(plan?.started && !ask.pending && held === 0);
+  // The viewer is on another slide than the lesson's (the tutor looked back, or the learner browsed).
+  const offStep = Boolean(
+    onSlide &&
+      step &&
+      focus &&
+      (focus.sourceId !== step.sourceId || focus.location?.number !== step.location.number),
+  );
   const explained = Boolean(plan && visible?.some((m) => m.role === "tutor" && m.step === plan.position));
   const finished = Boolean(visible?.some((m) => m.role === "learner" && m.body === FINISH_MESSAGE));
   const explain = () => {
@@ -426,9 +460,16 @@ export function ChatPanel({
                 </button>
               )
             )}
-            <span className={s.lessonHint}>
-              {explained ? "or ask about anything so far below" : "or ask about this slide below"}
-            </span>
+            {offStep && step ? (
+              <button type="button" className={s.goOnQuiet} onClick={backToStep}>
+                <Icon name="back" size={14} />
+                Back to {describeLocation(step.location).toLowerCase()}
+              </button>
+            ) : (
+              <span className={s.lessonHint}>
+                {explained ? "or ask about anything so far below" : "or ask about this slide below"}
+              </span>
+            )}
           </div>
         )}
         {attached.length > 0 && (

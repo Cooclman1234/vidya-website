@@ -135,6 +135,9 @@ turn files:
 When the model starts a step it writes `[[STEP 3]]` on its own line, before
 the slide's marker; the app then moves the lesson to that step (also back,
 when it goes back to an earlier slide). The marker never shows in the chat.
+A slide marker without a step marker is a look back (`teach.md`, "Looking
+back"): the viewer turns to that slide and stays there once the answer ends,
+but the lesson stays on its step, and the chat offers a way back to its slide.
 The `explain` turn also gets a note on the slides the student went through on
 their own, added by the code (`composePrompt.ts`).
 

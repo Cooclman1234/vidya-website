@@ -17,7 +17,28 @@
   height: var(--bar-h);
 }
 
+.home {
+  display: flex;
+  flex: none;
+}
+
 .home:hover {
+  text-decoration: none;
+}
+
+/* In the workstation, in place of the logo: a step up, to the folder. */
+.back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.back:hover {
+  background: var(--accent-700);
   text-decoration: none;
 }
 
@@ -66,6 +87,11 @@
 }
 
 .user {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
   color: inherit;
   display: flex;
   align-items: center;
@@ -97,7 +123,7 @@
     display: none;
   }
 
-  /* No room for the trail on a phone: only where you are. The logo is home. */
+  /* No room for the trail on a phone: only where you are. The account menu has the rest. */
   .crumbs li:not(:last-child) {
     display: none;
   }

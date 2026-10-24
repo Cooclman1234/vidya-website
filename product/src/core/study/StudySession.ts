@@ -5,6 +5,18 @@ import { RENAMED_MODES, type SessionKind, type SessionMode } from "./SessionKind
 export const SESSION_TITLE_MAX = 120;
 
 /**
+ * Where the learner left the session's workstation: the source that was open,
+ * the page each source was on and the chat tab. Opening the session again
+ * puts them back there.
+ */
+export interface SessionPlace {
+  sourceId: Id | null;
+  /** The page each source was left on, 0-based. */
+  pages: Record<Id, number>;
+  threadId: string | null;
+}
+
+/**
  * One study session inside a course folder: a lesson or a tutorial, based on
  * a chosen subset of the folder's sources and run in one of its kind's modes.
  *
@@ -19,6 +31,8 @@ export class StudySession implements Identifiable {
     readonly mode: SessionMode,
     readonly sourceIds: readonly Id[],
     readonly createdAt: Date,
+    /** Null until the session has been opened. */
+    readonly place: SessionPlace | null,
   ) {}
 
   static create(input: {
@@ -43,6 +57,7 @@ export class StudySession implements Identifiable {
       input.mode,
       sourceIds,
       new Date(),
+      null,
     );
   }
 
@@ -54,8 +69,9 @@ export class StudySession implements Identifiable {
     mode: SessionMode;
     sourceIds: readonly Id[];
     createdAt: Date;
+    place?: SessionPlace | null;
   }): StudySession {
-    return new StudySession(p.id, p.folderId, p.title, p.kind, p.mode, p.sourceIds, p.createdAt);
+    return new StudySession(p.id, p.folderId, p.title, p.kind, p.mode, p.sourceIds, p.createdAt, p.place ?? null);
   }
 
   /** "Lesson · Recap", or just "Tutorial" when the kind has one mode. */
@@ -72,6 +88,8 @@ export interface StudySessionSnapshot {
   mode: string;
   sourceIds: Id[];
   createdAt: string;
+  /** Absent on sessions stored before the place was kept. */
+  place?: SessionPlace | null;
 }
 
 export class StudySessionCodec implements Codec<StudySession, StudySessionSnapshot> {
@@ -86,6 +104,7 @@ export class StudySessionCodec implements Codec<StudySession, StudySessionSnapsh
       mode: s.mode.id,
       sourceIds: [...s.sourceIds],
       createdAt: s.createdAt.toISOString(),
+      place: s.place,
     };
   }
 
@@ -99,6 +118,7 @@ export class StudySessionCodec implements Codec<StudySession, StudySessionSnapsh
       mode: kind.modes.get(RENAMED_MODES[s.mode] ?? s.mode),
       sourceIds: s.sourceIds,
       createdAt: new Date(s.createdAt),
+      place: s.place,
     });
   }
 }
