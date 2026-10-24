@@ -147,5 +147,8 @@ To start everything again later:
 
 Open Docker Desktop.
 In product/, run npx supabase start.
+cahnge the .env.local supabase set and uncomment it while commenting the other
 Run npm run dev.
 Go to http://localhost:3100.
+
+IMPORTANT: YOU NEED TO SET THE EMAIL AS g.n@gm...com as global so deployments work for landing page AND vercel, especially vercel
